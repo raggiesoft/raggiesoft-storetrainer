@@ -15,42 +15,37 @@
  *   That pattern is called a **Static Site Generator (SSG)**. Instead of
  *   running a database or server-side script every time a visitor requests a
  *   web page, this script pre-builds the entire `storetrainer.raggiesoft.com`
- *   website once ahead of time into ultra-fast, zero-database static files!
+ *   website once ahead of time into ultra-fast static files!
  *
- * What is RaggieSoft StoreTrainer (`TStore.exe`, v1.0)?
- *   - StoreTrainer is a 100% hand-written (pre-AI, 2018–2020) Win32 desktop
- *     utility authored by Michael P. Ragsdale in Visual Basic 6.0 (`TStore.vbp`)
- *     inside a Windows 2000 Professional SP4 virtual machine (alongside a
- *     Visual Basic .NET port `TStore.NET` and Nullsoft NSIS Wizard95 installers
- *     `TSSetup.nsi` and `TSSetup-Patch.nsi`).
- *   - It indexes, stores, and launches classic and modern PC games alongside
- *     their companion game trainers (cheat utilities) and command-line flags
- *     across Windows 95 through modern Windows PCs.
+ * What is RaggieSoft StoreTrainer (`v1.0`, `v1.1`, and `v2.0`)?
+ *   - Back in **1998**, StoreTrainer was the very first application Michael P.
+ *     Ragsdale ever started writing in Visual Basic 6.0. That 1998 source code
+ *     was lost long ago; **Version 1.0 (`2018–2020`)** was reconstructed by
+ *     hand from memory in Visual Basic 6.0 inside a Windows 2000 Professional
+ *     SP4 virtual machine before AI tools existed.
+ *   - **Version 1.1** continues that authentic Visual Basic 6.0 SP6 + classic
+ *     ANSI NSIS (`InstallSpiderUI`) line for vintage Windows 95 (`4.0.950`)
+ *     through modern PCs (`tssetup110.exe` and `tspatch110.exe`).
+ *   - **Version 2.0** evolves StoreTrainer into a zero-dependency native C++20
+ *     desktop organizer with `.stfx` game profiles, embedded **StoreScript**
+ *     save-game boosters, `.NFO` ASCII art viewing, a Floating Cheat Card, and
+ *     a nostalgic **1998 Compact Mode (`Ctrl+M`)** toggle.
  *
- * How does this compiler turn JSON / VB6 source archives into a retro website?
+ * How does this compiler build the website?
  *   1. Data Ingestion (`loadStoreTrainerSourceFiles`):
- *      Reads the 18 original Visual Basic 6.0 (`.vbp`, `.frm`, `.bas`), VB.NET
- *      (`.vb`), documentation (`.txt`), and NSIS installer (`.nsi`) source
- *      files—snapshotting them into `src/data/storetrainer-source.json` so
- *      production builds succeed anywhere—and loads them into a JavaScript array.
+ *      Reads the C++20, StoreScript (`.rssc`), Visual Basic 6.0 (`.vbp`, `.frm`,
+ *      `.bas`), and setup (`.nsi`) files across `cpp-v2.0/`, `vb6-v1.1/`, and
+ *      untouched `archive/pre-ai-vb6/`, snapshotting them into
+ *      `src/data/storetrainer-source.json` so remote server builds succeed.
  *   2. Safe HTML Escaping (`escapeHtml`):
- *      Converts special HTML characters (`&`, `<`, `>`, `"`, `'`) into safe
- *      HTML entities (`&amp;`, `&lt;`, `&gt;`, `&quot;`, `&#39;`) so raw VB6/C#
- *      comparisons (`If x < 10`) or tags (`<GameName>.sfile`) never break HTML
- *      layout or introduce Cross-Site Scripting (XSS) vulnerabilities.
+ *      Converts `&`, `<`, `>`, `"`, `'` into HTML entities so source code never
+ *      breaks HTML layout or introduces Cross-Site Scripting (XSS) bugs.
  *   3. Shared Retro Window Layout (`renderNetscapeShell`) & Route Renderers:
- *      Uses JavaScript **template literals** (backtick strings `` `...` ``) to
- *      wrap each page inside an authentic 1998–2000 **Netscape Communicator
- *      4.78 / Windows 2000 SP4** application window shell (3D beveled title
- *      bar, menu bar, toolbar, `"Netsite:"` location bar, sunken document
- *      viewport, status bar, and fixed bottom Windows 98 taskbar) with full
- *      WCAG 2.1 AA accessibility, SEO/OpenGraph metadata, and Light/Dark Mode.
- *   4. Static Bundle Emission & CDN Asset Mirroring (`buildStoreTrainerSite`):
- *      Writes `/index.html`, `/source/index.html`, `/installer/index.html`,
- *      `/404.html`, `/sitemap.xml`, and `/robots.txt` into `./dist`, mirrors
- *      `win98-netscape.css` and `netscape-ui.js` to both `./dist/assets/` and
- *      `raggiesoft-assets/storetrainer/`, and optionally starts a local HTTP
- *      preview server when invoked with `--serve` (`npm run dev`).
+ *      Wraps `/`, `/screenshots`, `/source`, `/installer`, and `/404` inside a
+ *      1998–2000 Netscape Communicator 4.78 / Windows 2000 SP4 window shell.
+ *   4. Asset Sync (`buildStoreTrainerSite`):
+ *      Mirrors `win98-netscape.css`, `netscape-ui.js`, and screenshots into
+ *      `./dist/assets/` and `raggiesoft-assets/storetrainer/`.
  * ============================================================================
  */
 
@@ -58,44 +53,12 @@
  * ============================================================================
  * SECTION 1: Node.js ES Module (`import`) Statements & Path Setup
  * ============================================================================
- * Why does this file have a `.mjs` extension (and `"type": "module"` in `package.json`)?
- *   Modern JavaScript uses **ES Modules (ESM)**—the standardized `import` and
- *   `export` syntax shared by both browsers and Node.js (replacing older Node
- *   `require(...)` calls).
- *
- * Why do the module names start with `'node:'`?
- *   The `'node:'` prefix explicitly tells Node.js: "Load this built-in standard
- *   library module that ships inside Node itself—do NOT waste time searching
- *   `node_modules/` on disk."
- *   - `node:fs` ("File System"): Reads/writes files and creates/deletes folders.
- *   - `node:path`: Safely joins and resolves file paths across macOS/Linux (`/`)
- *     and Windows (`\`) without fragile manual string concatenation.
- *   - `node:http`: Creates a local web server when `--serve` is passed.
- *   - `{ fileURLToPath }` from `node:url`: Notice the curly braces `{ ... }`!
- *     That is a **named import**, pulling one specific helper function out of
- *     the `node:url` module rather than importing the entire module object.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 
-/*
- * Computing Project Directory Paths in ES Modules:
- *   In older Node.js scripts (CommonJS), `__filename` and `__dirname` existed
- *   automatically. In modern ES Modules, Node instead gives us `import.meta.url`,
- *   which looks like `'file:///Users/.../storetrainer/scripts/build.mjs'`.
- *
- *   Step-by-step path math:
- *   1. `fileURLToPath(import.meta.url)` converts that `file://` URL into a real
- *      operating-system file path (`.../subdomains/storetrainer/scripts/build.mjs`).
- *   2. `path.dirname(__filename)` strips off `/build.mjs` to give the folder
- *      containing this script (`.../subdomains/storetrainer/scripts`).
- *   3. `path.resolve(__dirname, '..')` walks up one parent folder (`..`) to
- *      reach the StoreTrainer project root (`.../subdomains/storetrainer`).
- *   4. `path.join(...)` builds the exact paths to our output directory (`dist`)
- *      and our committed JSON source archive (`src/data/storetrainer-source.json`).
- */
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, '..');
@@ -109,32 +72,8 @@ const sourceSnapshotPath = path.join(projectRoot, 'src', 'data', 'storetrainer-s
  */
 
 /**
- * Escapes HTML special characters for safe interpolation inside HTML elements
- * and double/single-quoted HTML attributes.
- *
- * TEACHING NOTE — Why is `escapeHtml` CRITICAL for security and valid HTML?
- *   When we inject dynamic text—especially raw Visual Basic 6.0, VB.NET, or C#
- *   source code—into an HTML string like `<code>${code}</code>`, the browser's
- *   HTML parser cannot tell the difference between our page's HTML tags and
- *   angle brackets inside the source code!
- *   - For example, VB6 code containing `If Version < 2 And Flags > 0` or a
- *     comment mentioning `<GameName>.sfile` would trick the browser into
- *     thinking `< 2` or `<GameName>` is a brand-new HTML tag, mangling the rest
- *     of the page!
- *   - Worse, if any string ever contained `<script>...</script>` or `" onload="..."`,
- *     injecting it unescaped would let arbitrary JavaScript execute in visitors'
- *     browsers—a classic security vulnerability called **Cross-Site Scripting (XSS)**.
- *
- * How this function works line by line:
- *   - `str ?? ''` uses the **nullish coalescing operator (`??`)**: if `str` is
- *     `null` or `undefined`, substitute an empty string `''`; then `String(...)`
- *     guarantees we have a string before calling `.replace(...)`.
- *   - Each `.replace(/pattern/g, replacement)` uses a Regular Expression with
- *     the `g` ("global") flag so *every* occurrence in the string is replaced,
- *     not just the first one!
- *   - ORDER MATTERS: Notice `&` -> `&amp;` MUST happen FIRST! If we replaced
- *     `<` -> `&lt;` first and `&` -> `&amp;` second, the `&` inside `&lt;`
- *     would get double-escaped into `&amp;lt;` and show up literally on screen!
+ * Escapes `&`, `<`, `>`, `"`, and `'` for safe interpolation inside HTML text
+ * and quoted HTML attributes (`&` MUST be escaped first to prevent double-escaping).
  *
  * @param {string} str
  * @returns {string}
@@ -149,24 +88,7 @@ function escapeHtml(str) {
 }
 
 /**
- * Writes a static text file inside `./dist`, automatically creating any missing
- * parent folders first.
- *
- * TEACHING NOTE — Synchronous File I/O (`Sync` methods) in Build Scripts:
- *   Node.js offers both asynchronous (`fs.promises.writeFile`) and synchronous
- *   (`fs.writeFileSync`) file methods. Inside a live web server handling
- *   thousands of users at once, blocking the main thread is avoided; however,
- *   inside a short-lived CLI build script like `build.mjs` that runs top-to-bottom
- *   in a few milliseconds, `*Sync` methods make control flow straightforward
- *   and deterministic:
- *   1. `path.join(distDir, relPath)` turns `'source/index.html'` into
- *      `.../dist/source/index.html`.
- *   2. `fs.mkdirSync(path.dirname(fullPath), { recursive: true })` ensures the
- *      parent directory (`.../dist/source`) exists—working just like `mkdir -p`
- *      on the command line (creating nested directories if missing, and doing
- *      nothing without error if they already exist).
- *   3. `fs.writeFileSync(fullPath, content, 'utf-8')` writes the text to disk
- *      encoded as standard UTF-8 Unicode (supporting emojis like `💾` and `🎄`).
+ * Writes a static UTF-8 file inside `./dist`, creating parent folders if needed.
  *
  * @param {string} relPath
  * @param {string} content
@@ -179,133 +101,159 @@ function writeDistFile(relPath, content) {
 
 /*
  * ============================================================================
- * SECTION 3: Loading & Snapshotting Original VB6, VB.NET, & NSIS Source Files
+ * SECTION 3: Screenshot Catalog & Multi-Generation Source Snapshot Loader
  * ============================================================================
  */
 
 /**
- * Loads the real VB6, VB.NET, and NSIS source files from `/ai-staging/StoreTrainer`
- * when building in the local workspace and persists a committed snapshot at
- * `src/data/storetrainer-source.json` so builds on the production droplet succeed
- * without needing `/ai-staging` deployed.
- *
- * TEACHING NOTE — Dual-Source Build Resilience (Staging Files -> JSON Snapshot):
- *   Why check two places for the StoreTrainer source code?
- *   - On the author's local workstation, the raw original `.vbp`, `.frm`,
- *     `.bas`, `.vb`, `.txt`, and `.nsi` files live in `ai-staging/StoreTrainer`
- *     (which is local-only and not pushed to the production web server).
- *   - Whenever a build runs locally and finds `aiStagingDir`, it reads every
- *     raw source file, normalizes Windows `\r\n` (Carriage Return + Line Feed)
- *     line endings into Unix `\n` line endings for clean `<pre><code>` display,
- *     and saves the complete array as formatted JSON (`JSON.stringify(loaded, null, 2)`)
- *     inside `src/data/storetrainer-source.json` (which IS committed to Git).
- *   - Later, when the deployment script builds this site on the remote Linux
- *     production server where `ai-staging/` does not exist, line 232 falls back
- *     to `JSON.parse(fs.readFileSync(sourceSnapshotPath, 'utf-8'))`, turning
- *     that JSON text right back into the exact same JavaScript array of objects!
+ * Canonical catalog of real StoreTrainer 2.0 PNG screenshots hosted under
+ * `https://assets.raggiesoft.com/storetrainer/screenshots/`.
+ */
+const SCREENSHOT_ITEMS = [
+  {
+    file: 'storetrainer-v2-library-light.png',
+    title: 'Two-Column Game & Trainer Library (Daylight Silver & Teal)',
+    badge: 'StoreTrainer 2.0 • Daylight Theme',
+    wide: true,
+    caption:
+      'Organize all of your PC games in a searchable left-hand library while configuring multiple companion trainers, launch timing, save-game backup folders, and shortcut cheat sheets on the right.'
+  },
+  {
+    file: 'storetrainer-v2-library-dark.png',
+    title: 'Two-Column Game & Trainer Library (Midnight Teal Dark)',
+    badge: 'StoreTrainer 2.0 • Dark Theme',
+    wide: true,
+    caption:
+      'High-contrast Midnight Teal Dark theme designed for comfortable late-night gaming sessions, keeping every group header, button, and shortcut table crisp and easy to read.'
+  },
+  {
+    file: 'storetrainer-v2-compact-1998.png',
+    title: 'Classic 1998 Single-Window Compact Mode (Ctrl+M)',
+    badge: '1998 Nostalgia Layout',
+    wide: false,
+    caption:
+      'Press Ctrl+M at any time to fold StoreTrainer 2.0 down into a streamlined single-window launcher inspired directly by the original 1998 Visual Basic 6.0 layout.'
+  },
+  {
+    file: 'storetrainer-v2-storescript.png',
+    title: 'StoreScript Save-Game Patcher & Safety Check',
+    badge: 'StoreScript Booster',
+    wide: false,
+    caption:
+      'Built-in save-game booster that checks script safety, runs self-tests, and writes an automatic backup copy of your save file before applying campaign gold or supply boosts.'
+  },
+  {
+    file: 'storetrainer-v2-nfo-viewer.png',
+    title: 'Classic Trainer .NFO & ASCII Art Reader',
+    badge: 'IBM PC Art Decoder',
+    wide: false,
+    caption:
+      'Displays classic MS-DOS box-drawing trainer readme and .NFO files cleanly without garbled symbols, and imports detected shortcut keys straight into your profile in one click.'
+  },
+  {
+    file: 'storetrainer-v2-cheat-card.png',
+    title: 'Pinned Always-On-Top Shortcut Cheat Card',
+    badge: 'Second-Monitor Helper',
+    wide: false,
+    caption:
+      'Float a compact shortcut key reference card on a second monitor or beside a windowed game so you never have to pause and switch windows to remember which key activates an option.'
+  }
+];
+
+/**
+ * Loads the real C++20, StoreScript, Visual Basic 6.0, and setup source files
+ * from `$HOME/Developer/desktop-apps/storetrainer` when building locally, and
+ * writes `src/data/storetrainer-source.json` so remote builds work identically.
  *
  * @returns {Array<{id: string, title: string, category: string, path: string, description: string, code: string}>}
  */
 function loadStoreTrainerSourceFiles() {
-  // Resolve up 4 levels from `raggiesoft-servers/raggiesoft.com/subdomains/storetrainer`
-  // to reach `$HOME/Developer/desktop-apps/storetrainer` (our multi-generation repo).
   const multiEraRepoDir = path.resolve(projectRoot, '../../../../desktop-apps/storetrainer');
 
-  // Manifest catalog spanning all three StoreTrainer generations:
-  //   1. StoreTrainer 2.0 (Modern Desktop Edition)
-  //   2. StoreTrainer 1.1 (Classic Retro Edition for Vintage 1995–2000 PCs)
-  //   3. StoreTrainer 1.0 (Frozen Pre-AI Historical Record, 2018–2022)
   const multiEraSpecs = [
     {
-      id: 'v2-profile-cs',
-      title: 'StoreFileProfile.cs (StoreTrainer 2.0 — Modern .stfx Game & Multi-Trainer Profile Model)',
+      id: 'v2-ids-hpp',
+      title: 'StoreTrainerIds.hpp (StoreTrainer 2.0 — Command IDs, Shortcuts & Help Context Constants)',
       category: 'StoreTrainer 2.0 (Modern)',
-      relPath: 'dotnet-v2.0/StoreTrainer/Models/StoreFileProfile.cs',
-      description: 'Modern StoreTrainer 2.0 (.stfx) profile model supporting multiple trainers per game, structured shortcut cheat tables, save-game backups, and playtime tracking.'
+      relPath: 'cpp-v2.0/src/StoreTrainerIds.hpp',
+      description: 'Defines menu commands, keyboard accelerators (F5, Ctrl+M, F1), control identifiers, and shared application constants.'
     },
     {
-      id: 'v2-service-cs',
-      title: 'StoreTrainerService.cs (StoreTrainer 2.0 — ZIP Extractor, Save Backups & Launch Engine)',
+      id: 'v2-model-hpp',
+      title: 'StoreTrainerModel.hpp (StoreTrainer 2.0 — .stfx Profile Reader, Classic .stf Importer & .NFO Decoder)',
       category: 'StoreTrainer 2.0 (Modern)',
-      relPath: 'dotnet-v2.0/StoreTrainer/Services/StoreTrainerService.cs',
-      description: 'Handles .stfx profiles, non-destructive classic .stf upgrades, trainer .zip archive extraction into game folders, save-game backups, and auto-closing trainers on game exit.'
+      relPath: 'cpp-v2.0/src/StoreTrainerModel.hpp',
+      description: 'Reads and writes modern .stfx game profiles, imports classic v1.0/v1.1 .stf files non-destructively, and decodes classic IBM PC .NFO ASCII box art.'
     },
     {
-      id: 'v2-popups-cs',
-      title: 'StoreTrainerPopups.cs (StoreTrainer 2.0 — Upgrade Wizard, ZIP Dialog, .NFO Viewer & Cheat Card)',
+      id: 'v2-engine-hpp',
+      title: 'StoreTrainerEngine.hpp (StoreTrainer 2.0 — Save Backups, ZIP Unpacker, StoreScript & Dual Launcher)',
       category: 'StoreTrainer 2.0 (Modern)',
-      relPath: 'dotnet-v2.0/StoreTrainer/Windows/StoreTrainerPopups.cs',
-      description: 'Three-step classic .stf Upgrade Wizard, Trainer ZIP extractor dialog, classic .nfo ASCII art viewer, floating Always-On-Top Cheat Card, and Save Backup manager.'
+      relPath: 'cpp-v2.0/src/StoreTrainerEngine.hpp',
+      description: 'Implements pre-launch save-game .zip backups, trainer .zip archive unpacking, sandboxed StoreScript save patching, processor core limiting, and auto-closing trainers on game exit.'
     },
     {
-      id: 'v2-cp437-cs',
-      title: 'Cp437NfoHelper.cs (StoreTrainer 2.0 — Classic Trainer .NFO Reader & Shortcut Importer)',
+      id: 'v2-dialogs-hpp',
+      title: 'StoreTrainerDialogs.hpp (StoreTrainer 2.0 — Adaptive Themes, Cheat Card, .NFO Reader & Upgrade Wizard)',
       category: 'StoreTrainer 2.0 (Modern)',
-      relPath: 'dotnet-v2.0/StoreTrainer/Services/Cp437NfoHelper.cs',
-      description: 'Renders classic trainer .nfo and file_id.diz ASCII art cleanly and detects shortcut key rows automatically.'
+      relPath: 'cpp-v2.0/src/StoreTrainerDialogs.hpp',
+      description: 'Implements Daylight & Midnight Dark palettes, the Floating Cheat Card, .NFO Viewer, StoreScript Save-Game Patcher, 3-Step Classic .stf Upgrade Wizard, and 1998 Origin Story dialog.'
     },
     {
-      id: 'v2-mainwindow-xaml',
-      title: 'MainWindow.xaml (StoreTrainer 2.0 — Two-Column Library & Dual-Launch Editor Layout)',
+      id: 'v2-main-cpp',
+      title: 'StoreTrainerMain.cpp (StoreTrainer 2.0 — Two-Column Library & 1998 Compact Mode Controller)',
       category: 'StoreTrainer 2.0 (Modern)',
-      relPath: 'dotnet-v2.0/StoreTrainer/MainWindow.xaml',
-      description: 'Accessible desktop layout with real game icons, Launch with Trainer vs. Launch Clean buttons, multi-trainer slots, and Light/Dark theme support.'
+      relPath: 'cpp-v2.0/src/StoreTrainerMain.cpp',
+      description: 'Main desktop window controller supporting instant switching between the Two-Column Library View and Classic 1998 Single-Window Compact Mode (Ctrl+M).'
     },
     {
-      id: 'v2-mainwindow-cs',
-      title: 'MainWindow.xaml.cs (StoreTrainer 2.0 — Interactive Library & Editor Controller)',
+      id: 'v2-sample-orbital-rssc',
+      title: 'orbital-command-credits.rssc (Sample StoreScript — Campaign Credits & Fuel Booster)',
       category: 'StoreTrainer 2.0 (Modern)',
-      relPath: 'dotnet-v2.0/StoreTrainer/MainWindow.xaml.cs',
-      description: 'Coordinates instant search, drag-and-drop (.stfx, .stf, .zip, .exe, .nfo), desktop game shortcuts, and software update checks.'
+      relPath: 'cpp-v2.0/samples/storescripts/orbital-command-credits.rssc',
+      description: 'Example StoreScript save-game booster with built-in self-tests for Ad Astra: Orbital Command.'
     },
     {
-      id: 'v2-app-cs',
-      title: 'App.xaml.cs (StoreTrainer 2.0 — /l, /e, Classic .stf Wizard Handoff & Shared Mutex)',
+      id: 'v2-sample-ironstone-rssc',
+      title: 'ironstone-tactics-party-save.rssc (Sample StoreScript — Binary RPG Save-Slot Stamina Booster)',
       category: 'StoreTrainer 2.0 (Modern)',
-      relPath: 'dotnet-v2.0/StoreTrainer/App.xaml.cs',
-      description: 'Startup router supporting fast /l .stfx game launches, /e editor handoff, classic .stf Upgrade Wizard handoff, and protected game-folder copy support.'
-    },
-    {
-      id: 'cpp-updater-core',
-      title: 'UpdaterCore.hpp (RaggieSoftUpdate.exe — Standalone Zero-Runtime Software Update Engine)',
-      category: 'StoreTrainer 2.0 (Modern)',
-      relPath: 'dotnet-v2.0/RaggieSoftUpdate/src/UpdaterCore.hpp',
-      description: 'Self-contained native C++20 software update core shared across RaggieSoft Launcher, StoreTrainer 2.0, Classic StoreTrainer 1.1, Book Reader, Listening Room, and Backstage.'
+      relPath: 'cpp-v2.0/samples/storescripts/ironstone-tactics-party-save.rssc',
+      description: 'Example binary save-file StoreScript demonstrating signature verification and checksum recalculation.'
     },
     {
       id: 'v11-tstore-bas',
-      title: 'vb6-v1.1/TStore.bas (StoreTrainer 1.1 — Completed CLI Parser & Win95 Mutex)',
+      title: 'vb6-v1.1/TStore.bas (StoreTrainer 1.1 — /l, /g, /e Command Parser, 1998 Origin About Box & Mutex)',
       category: 'Classic v1.1 (Retro)',
       relPath: 'vb6-v1.1/TStore.bas',
-      description: 'Updated Visual Basic 6.0 startup module completing /l and /e command-line parsing and Explorer .stf double-click launches back to Windows 95.'
+      description: 'Updated Visual Basic 6.0 startup module supporting silent launch (/l), play game unassisted (/g), editor handoff (/e), and Explorer .stf double-click launching.'
     },
     {
       id: 'v11-sfile-bas',
-      title: 'vb6-v1.1/SFile.bas (StoreTrainer 1.1 — Parent Folder Working Dir, Launch Delay & Recent Files)',
+      title: 'vb6-v1.1/SFile.bas (StoreTrainer 1.1 — Unassisted Game Launch, Parent Working Dir & Launch Delay)',
       category: 'Classic v1.1 (Retro)',
       relPath: 'vb6-v1.1/SFile.bas',
-      description: 'Fixes parent-folder working directory resolution and multi-flag launch switches while adding 0–30s launch delays and Recent StoreFiles.'
+      description: 'Adds LaunchGameOnly(), fixes parent-folder working directory resolution and multi-flag switches, and preserves full Word 97-style .stf forward compatibility with v1.0.'
     },
     {
       id: 'v11-frmmain-frm',
-      title: 'vb6-v1.1/frmMain.frm (StoreTrainer 1.1 — Mutually Exclusive Launch Modes & Recent Menu)',
+      title: 'vb6-v1.1/frmMain.frm (StoreTrainer 1.1 — Play Game Only Button, Exclusive Modes & Recent Menu)',
       category: 'Classic v1.1 (Retro)',
       relPath: 'vb6-v1.1/frmMain.frm',
-      description: 'Updated Visual Basic 6.0 main form enforcing mutually-exclusive launch checkboxes and adding the File -> Recent StoreFiles menu.'
+      description: 'Updated Visual Basic 6.0 main form adding the Play Game Only button (Ctrl+G), mutually-exclusive launch checkboxes, and the File -> Recent StoreFiles menu.'
     },
     {
       id: 'tstore-vbp',
       title: 'archive/pre-ai-vb6/TStore.vbp (Frozen Pre-AI v1.0 Project Manifest, 2018–2020)',
       category: 'Pre-AI v1.0 Archive',
       relPath: 'archive/pre-ai-vb6/TStore.vbp',
-      description: 'Untouched original Visual Basic 6.0 project file authored inside a Windows 2000 Professional SP4 virtual machine.'
+      description: 'Untouched original Visual Basic 6.0 project file reconstructing the lost 1998 utility inside a Windows 2000 Professional SP4 virtual machine.'
     },
     {
       id: 'frmmain-frm',
       title: 'archive/pre-ai-vb6/frmMain.frm (Frozen Pre-AI v1.0 Form UI)',
       category: 'Pre-AI v1.0 Archive',
       relPath: 'archive/pre-ai-vb6/frmMain.frm',
-      description: 'Untouched pre-AI application form managing PC game & trainer paths and launch triggers.'
+      description: 'Untouched pre-AI application form managing PC game and trainer paths and launch triggers.'
     },
     {
       id: 'tstore-bas',
@@ -319,21 +267,21 @@ function loadStoreTrainerSourceFiles() {
       title: 'archive/pre-ai-vb6/SFile.bas (Frozen Pre-AI v1.0 StoreFile Module)',
       category: 'Pre-AI v1.0 Archive',
       relPath: 'archive/pre-ai-vb6/SFile.bas',
-      description: 'Untouched pre-AI StoreFile INI persistence and process launcher module.'
+      description: 'Untouched pre-AI StoreFile configuration and process launcher module.'
     },
     {
       id: 'detectosbits-bas',
       title: 'archive/pre-ai-vb6/DetectOSBits.bas (Frozen Pre-AI Dynamic OS Detector)',
       category: 'Pre-AI v1.0 Archive',
       relPath: 'archive/pre-ai-vb6/DetectOSBits.bas',
-      description: 'Dynamically probes kernel32.dll so TStore.exe runs safely on vintage Windows 95/98 without missing-export crashes.'
+      description: 'Dynamically probes system functions at runtime so TStore.exe runs safely on vintage Windows 95 and 98 PCs without missing-function crashes.'
     },
     {
       id: 'osversioninfo-bas',
       title: 'archive/pre-ai-vb6/OSVersionInfo.bas (Frozen Pre-AI Windows Version Inspector)',
       category: 'Pre-AI v1.0 Archive',
       relPath: 'archive/pre-ai-vb6/OSVersionInfo.bas',
-      description: 'Identifies Windows 95/98/ME vs. Windows NT 4.0, 2000, XP, 7, and 10 releases.'
+      description: 'Identifies classic Windows 95/98/ME and Windows NT/2000/XP releases.'
     },
     {
       id: 'inifile-bas',
@@ -347,46 +295,38 @@ function loadStoreTrainerSourceFiles() {
       title: 'archive/pre-ai-vb6/SpecialFolder.bas (Frozen Pre-AI My StoreFiles Folder Resolver)',
       category: 'Pre-AI v1.0 Archive',
       relPath: 'archive/pre-ai-vb6/SpecialFolder.bas',
-      description: 'Resolves My Documents\\My StoreFiles and user settings paths across classic and modern PCs.'
+      description: 'Resolves My Documents\\My StoreFiles and user settings folders across classic and modern PCs.'
     },
     {
-      id: 'v2-wizard-common-iss',
-      title: 'RaggieSoftWizardCommon.iss (Express vs. Custom Setup Mode & Shared Update Packaging)',
-      category: 'NSIS Installer',
-      relPath: 'dotnet-v2.0/SharedInno/RaggieSoftWizardCommon.iss',
-      description: 'Shared setup customization module offering Express vs. Custom installation modes, RaggieSoftUpdate.exe bundling, and multi-user association cleanup.'
-    },
-    {
-      id: 'v2-storetrainer-iss',
-      title: 'StoreTrainer.iss (StoreTrainer 2.0 — Express/Custom Setup & Classic Upgrade Script)',
-      category: 'NSIS Installer',
-      relPath: 'dotnet-v2.0/StoreTrainer/StoreTrainer.iss',
-      description: 'Modern StoreTrainer 2.0 setup script with Express/Custom modes, Launch vs. Edit double-click selection, and in-place upgrade from classic StoreTrainer 1.0 & 1.1.'
+      id: 'v2-setup-rssc',
+      title: 'storetrainer-setup.rssc (StoreTrainer 2.0 — Office 97 -> Office 2000 Seamless Upgrade Script)',
+      category: 'Setup & Upgrade Scripts',
+      relPath: 'cpp-v2.0/installer-prep/storetrainer-setup.rssc',
+      description: 'RaggieSoft Installer Studio upgrade script that detects classic StoreTrainer v1.0/v1.1 and quietly assimilates its old program files during setup—with automatic rollback if canceled—while keeping My StoreFiles untouched.'
     },
     {
       id: 'v11-tssetup-nsi',
       title: 'vb6-v1.1/Installer/TSSetup.nsi (Classic v1.1 Full Retro Setup — Windows 95 Compatible)',
-      category: 'NSIS Installer',
+      category: 'Setup & Upgrade Scripts',
       relPath: 'vb6-v1.1/Installer/TSSetup.nsi',
-      description: 'ANSI-mode NSIS setup script for vintage Windows 95 through modern PCs, registering .stf file associations and RaggieSoft Launcher discovery.'
+      description: 'Classic InstallSpiderUI Wizard95 setup script compiling tssetup110.exe for Windows 95 through modern PCs, with signed uninstaller and .stf Explorer context-menu verbs.'
     },
     {
       id: 'v11-tssetup-patch-nsi',
       title: 'vb6-v1.1/Installer/TSSetup-Patch.nsi (Classic v1.1 Lightweight Update Patcher)',
-      category: 'NSIS Installer',
+      category: 'Setup & Upgrade Scripts',
       relPath: 'vb6-v1.1/Installer/TSSetup-Patch.nsi',
-      description: 'Compact ANSI update utility patching StoreTrainer v1.0 to v1.1 (with support for future v1.1.x updates).'
+      description: 'Compact in-place update utility (tspatch110.exe) upgrading StoreTrainer v1.0 installations to v1.1.'
     },
     {
       id: 'tssetup-nsi',
       title: 'archive/pre-ai-vb6/Installer/TSSetup.nsi (Frozen Pre-AI v1.0 Wizard95 Setup Script)',
-      category: 'NSIS Installer',
+      category: 'Setup & Upgrade Scripts',
       relPath: 'archive/pre-ai-vb6/Installer/TSSetup.nsi',
-      description: 'Untouched pre-AI NSIS Wizard95 installer script preserved for historical reference.'
+      description: 'Untouched pre-AI NSIS Wizard95 setup script preserved byte-for-byte for historical reference.'
     }
   ];
 
-  // PATH A (Local Workstation): Read from `desktop-apps/storetrainer`
   if (fs.existsSync(multiEraRepoDir)) {
     const loaded = [];
     for (const spec of multiEraSpecs) {
@@ -410,7 +350,6 @@ function loadStoreTrainerSourceFiles() {
     }
   }
 
-  // PATH B (Production / CI Build): Parse the committed JSON snapshot directly.
   if (fs.existsSync(sourceSnapshotPath)) {
     return JSON.parse(fs.readFileSync(sourceSnapshotPath, 'utf-8'));
   }
@@ -425,22 +364,8 @@ function loadStoreTrainerSourceFiles() {
  */
 
 /**
- * Builds the source text of `netscape-ui.js`, implementing the Modern Web
- * Guidance two-state color-scheme toggle (Win98 Light vs. Win2000 High-Contrast
- * Dark), seasonal Quantum OS 98 Holiday chrome sync, and live Win98 tray clock.
- *
- * TEACHING NOTE — Multi-Line Template Literals & Single-Source Asset Sync:
- *   Notice that `return \`...\`;` uses backticks (`` ` ``) instead of single or
- *   double quotes! In JavaScript, backtick strings are called **template
- *   literals**: they can span hundreds of lines while preserving exact line
- *   breaks and indentation.
- *
- *   Why return `netscape-ui.js` from this function?
- *   In `buildStoreTrainerSite()` below, the string returned here is written to
- *   BOTH `./dist/assets/netscape-ui.js` (for local previewing) AND
- *   `raggiesoft-assets/storetrainer/js/netscape-ui.js` (served in production by
- *   `https://assets.raggiesoft.com`), guaranteeing both copies stay 100%
- *   byte-for-byte identical on every `npm run build`.
+ * Generates `netscape-ui.js` (two-state Light/Dark desktop theme toggle,
+ * Quantum OS 98 Holiday desktop chrome sync, and live taskbar clock).
  *
  * @returns {string}
  */
@@ -451,82 +376,16 @@ function buildNetscapeClientJs() {
  * netscape-ui.js — Client-Side Progressive Enhancement (storetrainer.raggiesoft.com)
  * ============================================================================
  * READ-ALONG TEACHING OVERVIEW (JavaScript 101 — Browser DOM & Theme State):
- *
- * What is this file?
- *   This is the browser-side JavaScript file loaded at the bottom of every
- *   page on storetrainer.raggiesoft.com via:
- *     <script src=".../storetrainer/js/netscape-ui.js" defer></script>
- *
- *   (Note on Build Pipeline Sync: This exact file is generated by
- *   buildNetscapeClientJs() inside scripts/build.mjs and written to both
- *   ./dist/assets/netscape-ui.js and raggiesoft-assets/storetrainer/js/netscape-ui.js
- *   so local builds and the production CDN stay 100% identical.)
- *
- * What is "Progressive Enhancement"?
- *   Because scripts/build.mjs pre-compiles all StoreTrainer pages into complete
- *   static HTML files and win98-netscape.css handles responsive layouts and OS
- *   Dark Mode automatically via CSS @media (prefers-color-scheme: dark), the
- *   entire site works even if JavaScript is turned off!
- *
- *   When JavaScript IS enabled, this small script layers three interactive
- *   desktop enhancements on top of the static HTML:
- *     1. Two-State Desktop Theme Toggle (#theme-toggle): Lets visitors switch
- *        between "Windows 98 Classic" (Silver & Teal Light Mode) and "Windows
- *        2000 Dark" (High-Contrast Midnight Terminal), remembering manual
- *        overrides in localStorage and automatically unpinning when toggled
- *        back to match the operating system's preference.
- *     2. Quantum OS 98 Holiday Desktop Sync: Detects when the global network
- *        script (raggiesoft-network.js) adds the 'rs-holiday-season' class to
- *        <html> between Black Friday and New Year's Day, updating the Netscape
- *        window title bar, Start button icon, and Holiday system tray badge.
- *     3. Live Windows 98 System Tray Clock (#win98-clock): Displays the
- *        visitor's real local time (e.g., "10:42 PM") in the bottom-right
- *        taskbar tray and refreshes it every 30 seconds.
+ *   1. Two-State Desktop Theme Toggle (#theme-toggle): Switches between
+ *      "Windows 98 Classic" (Light) and "Windows 2000 Dark" (Dark), saving
+ *      manual overrides and unpinning automatically when matched back to OS.
+ *   2. Quantum OS 98 Holiday Desktop Sync: Updates the Netscape title bar,
+ *      Start button icon, and Holiday tray badge during the holiday window.
+ *   3. Live Windows 98 System Tray Clock (#win98-clock): Displays local time
+ *      in the bottom-right taskbar tray and refreshes every 30 seconds.
  * ============================================================================
  */
-
-/*
- * STEP 1: Immediately Invoked Function Expression (IIFE) — '(function () { ... })();'
- * ----------------------------------------------------------------------------
- * Why wrap the entire file inside '(function () { ... })();'?
- *   In classic browser <script> tags (scripts loaded without type="module"),
- *   any variable declared at the top level of a file automatically becomes a
- *   property on the global 'window' object. If two scripts on the same page
- *   both declared 'var meta = ...' or 'function updateLabel() {}', the second
- *   script would overwrite the first!
- *
- *   Wrapping our code in an anonymous function '(function () { ... })' and
- *   immediately calling it with the trailing '()' creates a private local
- *   function scope. None of our variables or helper functions leak onto
- *   'window', so this script peacefully coexists with raggiesoft-network.js
- *   and Google Analytics.
- */
 (function () {
-  /*
-   * STEP 2: Caching DOM Element References
-   * --------------------------------------------------------------------------
-   * What is the DOM?
-   *   When a web browser reads an HTML file, it turns every HTML tag (<meta>,
-   *   <button>, <span>, etc.) into a live JavaScript object in memory. Together,
-   *   this tree of objects is called the Document Object Model (DOM), exposed
-   *   through the global 'document' object.
-   *
-   * Why look up these elements once at the top of the function?
-   *   - document.querySelector('meta[name="color-scheme"]') uses a CSS
-   *     attribute selector to find <meta name="color-scheme" content="...">
-   *     inside <head>. Updating this tag tells the browser's built-in UI
-   *     (scrollbars, form controls) whether to paint in light or dark colors.
-   *   - document.getElementById('...') looks up a specific HTML element by its
-   *     unique id="..." attribute (the fastest lookup method in the DOM).
-   *   - Storing these references in local variables ('meta', 'toggleBtn', etc.)
-   *     means our event handlers and 30-second clock timer can reuse them
-   *     directly instead of searching the HTML tree over and over.
-   *   - Notice that because this script is loaded with the 'defer' attribute,
-   *     the browser guarantees the full HTML document has already been parsed
-   *     before line 1 of this function runs! Even so, every helper below
-   *     checks whether an element exists (e.g., 'if (!clockEl) return;') so
-   *     the script never crashes if a future page omits an optional widget.
-   */
   var meta = document.querySelector('meta[name="color-scheme"]');
   var toggleBtn = document.getElementById('theme-toggle');
   var toggleLabel = document.getElementById('theme-toggle-label');
@@ -535,53 +394,16 @@ function buildNetscapeClientJs() {
   var holidayTray = document.getElementById('win98-holiday-tray');
   var clockEl = document.getElementById('win98-clock');
 
-  /*
-   * STEP 3: Detecting Seasonal Holiday Mode ('isHolidayActive')
-   * --------------------------------------------------------------------------
-   * - 'document.documentElement' always points to the root <html> element.
-   * - '.classList.contains(...)' returns true if <html> currently has the CSS
-   *   class 'rs-holiday-season' (which raggiesoft-network.js adds automatically
-   *   during the annual Black Friday -> Jan 1 holiday window).
-   */
   function isHolidayActive() {
     return document.documentElement.classList.contains('rs-holiday-season');
   }
 
-  /*
-   * STEP 4: Reading the Operating System's Color Scheme ('getSystemScheme')
-   * --------------------------------------------------------------------------
-   * How does JavaScript know whether macOS, Windows, iOS, Android, or Linux is
-   * currently set to Dark Mode or Light Mode?
-   *   - 'window.matchMedia(query)' is the JavaScript twin of a CSS @media rule!
-   *   - Passing '(prefers-color-scheme: dark)' returns a MediaQueryList object
-   *     whose boolean '.matches' property is true when the OS prefers dark UI.
-   *   - Checking 'window.matchMedia && ...' first is called "feature detection":
-   *     if a very old or minimal browser does not support matchMedia, the '&&'
-   *     short-circuits cleanly and our ternary operator ('? :') safely falls
-   *     back to 'light' instead of throwing a TypeError.
-   */
   function getSystemScheme() {
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'dark'
       : 'light';
   }
 
-  /*
-   * STEP 5: Resolving the Active Theme ('getRenderedScheme')
-   * --------------------------------------------------------------------------
-   * Theme Priority Cascade (User Override > System Default):
-   *   1. First, check 'localStorage.getItem("color-scheme")'.
-   *      What is localStorage? It is a small key-value dictionary built into
-   *      the browser that persists across page reloads and browser restarts
-   *      for this domain (storetrainer.raggiesoft.com).
-   *   2. Why wrap localStorage inside 'try { ... } catch (e) {}'?
-   *      In strict privacy modes (or when a user disables site storage/cookies
-   *      in browser settings), merely reading 'localStorage' can throw a
-   *      SecurityError exception! Wrapping it in try/catch ensures the site
-   *      keeps working smoothly using the OS default instead of halting.
-   *   3. If the visitor previously pinned 'light' or 'dark', return that choice;
-   *      otherwise, fall back to getSystemScheme() so the site follows the OS.
-   */
   function getRenderedScheme() {
     var stored = null;
     try {
@@ -593,25 +415,6 @@ function buildNetscapeClientJs() {
     return getSystemScheme();
   }
 
-  /*
-   * STEP 6: Synchronizing Window Chrome for Holiday Mode ('syncQuantumHolidayChrome')
-   * --------------------------------------------------------------------------
-   * Updates three pieces of nostalgic desktop UI whenever Holiday Mode turns
-   * on or off:
-   *   1. Window Title Bar (#win-titlebar-caption):
-   *      Reads the page's clean title from the custom HTML attribute
-   *      'data-base-title' via .getAttribute() (falling back to 'RaggieSoft
-   *      StoreTrainer' via '||'), then appends either the festive "[Quantum OS
-   *      98 — Holiday Desktop]" suffix or "[Windows 2000 Professional SP4]".
-   *      SECURITY NOTE: We assign to '.textContent' (plain text), NEVER
-   *      '.innerHTML', so characters like '&' or '<' are never parsed as HTML.
-   *   2. Start Button Icon (#win98-start-icon):
-   *      Swaps the decorative icon between a holiday tree and a classic window.
-   *   3. Taskbar Tray Indicator (#win98-holiday-tray):
-   *      Sets the standard DOM boolean '.hidden' property ('hidden = !holiday'),
-   *      which adds or removes the HTML 'hidden' attribute so both visual
-   *      browsers and assistive screen readers hide the badge outside holidays.
-   */
   function syncQuantumHolidayChrome() {
     var holiday = isHolidayActive();
     if (titleCaption) {
@@ -628,22 +431,6 @@ function buildNetscapeClientJs() {
     }
   }
 
-  /*
-   * STEP 7: Applying the Theme Attribute & Updating the Button Label ('updateLabel')
-   * --------------------------------------------------------------------------
-   * This function bridges JavaScript state and CSS styling:
-   *   - 'document.documentElement.setAttribute("data-theme", current)' sets
-   *     either data-theme="light" or data-theme="dark" on the root <html> tag.
-   *     In win98-netscape.css, selectors like [data-theme="light"] and
-   *     [data-theme="dark"] immediately swap every CSS custom property
-   *     (--win-desktop, --win-chrome-bg, --doc-bg, bevel colors, etc.)!
-   *   - Next, it calls syncQuantumHolidayChrome() and updates the visible text
-   *     inside #theme-toggle-label so the user always sees:
-   *       (a) Which theme is currently active (Win98 Classic vs. Win2000 Dark,
-   *           or Holiday Pine vs. Holiday Dark), AND
-   *       (b) Whether it is "(Pinned)" manually in localStorage or following
-   *           "System (...)" automatically.
-   */
   function updateLabel() {
     var current = getRenderedScheme();
     var holiday = isHolidayActive();
@@ -669,15 +456,6 @@ function buildNetscapeClientJs() {
     }
   }
 
-  /*
-   * STEP 8: Live Windows 98 Taskbar System Tray Clock ('updateTaskbarClock')
-   * --------------------------------------------------------------------------
-   *   - 'new Date()' captures the current instant from the user's device clock.
-   *   - '.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })' uses
-   *     the browser's built-in Internationalization API: passing an empty array
-   *     '[]' tells the browser to respect the visitor's own regional locale
-   *     (12-hour "10:42 PM" vs. 24-hour "22:42") without showing seconds.
-   */
   function updateTaskbarClock() {
     if (!clockEl) return;
     try {
@@ -686,58 +464,13 @@ function buildNetscapeClientJs() {
     } catch (e) {}
   }
 
-  /*
-   * STEP 9: Initial Startup Synchronization & Periodic Timer
-   * --------------------------------------------------------------------------
-   *   - Run updateLabel() and updateTaskbarClock() immediately so the toolbar
-   *     button and bottom-right tray clock reflect live state on page load
-   *     instead of waiting for the first timer tick.
-   *   - 'setInterval(updateTaskbarClock, 30000)' schedules updateTaskbarClock
-   *     to run every 30,000 milliseconds (30 seconds)—frequent enough that the
-   *     minute counter stays accurate while using virtually zero CPU/battery.
-   */
   updateLabel();
   updateTaskbarClock();
   setInterval(updateTaskbarClock, 30000);
 
-  /*
-   * STEP 10: Cross-Script & Window Lifecycle Event Listeners
-   * --------------------------------------------------------------------------
-   *   - 'raggiesoft:holidaychange' is a CustomEvent dispatched on 'window' by
-   *     the shared raggiesoft-network.js script if Holiday Mode changes state.
-   *   - 'load' fires once all stylesheets and deferred scripts have finished
-   *     loading, guaranteeing a final check in case raggiesoft-network.js
-   *     mutated <html class="rs-holiday-season"> right after our initial run.
-   */
   window.addEventListener('raggiesoft:holidaychange', updateLabel);
   window.addEventListener('load', updateLabel);
 
-  /*
-   * STEP 11: Accessible Two-State Theme Toggle Handler ('click' Event)
-   * --------------------------------------------------------------------------
-   * Keyboard & Assistive Technology Accessibility Note:
-   *   In HTML, '#theme-toggle' is a native <button type="button"> element with
-   *   an explicit aria-label. Because it is a real <button> (not a <div> or
-   *   <span>), browsers give us full WCAG 2.1 AA keyboard accessibility for
-   *   free: pressing Tab focuses the button, and pressing Enter OR Space
-   *   automatically triggers this exact 'click' event listener!
-   *
-   * Smart "Auto-Unpin" Toggle Logic (Modern Web Guidance Pattern):
-   *   1. Determine the currently displayed scheme ('light' or 'dark') and flip
-   *      to the opposite scheme ('target').
-   *   2. Compare 'target' against the operating system's own preference ('sys'):
-   *      - If 'target === sys' (for example, your OS is in Dark Mode, you had
-   *        temporarily pinned Light Mode, and now you click back to Dark Mode),
-   *        we call localStorage.removeItem('color-scheme') and restore
-   *        meta.content = 'light dark'. That "unpins" the manual override so
-   *        your browser goes back to following automatic OS day/night changes!
-   *      - If 'target !== sys' (you are choosing the opposite of your OS), we
-   *        save localStorage.setItem('color-scheme', target) and set
-   *        meta.content = target so both our CSS and native browser scrollbars
-   *        lock onto your chosen theme across all StoreTrainer pages.
-   *   3. Finally, call updateLabel() to apply data-theme="..." on <html> and
-   *      refresh the button text immediately with zero page reload.
-   */
   if (toggleBtn && meta) {
     toggleBtn.addEventListener('click', function () {
       var current = getRenderedScheme();
@@ -771,13 +504,6 @@ function buildNetscapeClientJs() {
  * Wraps route-specific HTML content inside the shared Netscape Communicator 4.78
  * / Windows 2000 Professional SP4 application window shell.
  *
- * TEACHING NOTE — Object Parameter Destructuring (`{ title, description, ... }`):
- *   Instead of passing 5 positional arguments (`renderNetscapeShell(a, b, c, d, e)`)
- *   where callers have to remember argument order, this function accepts a
- *   single configuration object and **destructures** its named properties right
- *   in the parameter list! Notice `noindex = false`: if a caller omits `noindex`,
- *   JavaScript automatically defaults it to `false` (only `/404` passes `true`).
- *
  * @param {Object} opts
  * @param {string} opts.title
  * @param {string} opts.description
@@ -787,15 +513,9 @@ function buildNetscapeClientJs() {
  * @returns {string}
  */
 function renderNetscapeShell({ title, description, canonicalPath, noindex = false, bodyHtml }) {
-  // Enforce strict SEO & social-card length limits (`<= 60` chars for titles,
-  // `<= 155` chars for descriptions) via `.slice(start, end)`, then HTML-escape
-  // so `&` or quotes never corrupt `<meta content="...">` attributes.
   const safeTitle = escapeHtml(title.slice(0, 60));
   const safeDesc = escapeHtml(description.slice(0, 155));
 
-  // Error pages (`/404`) must NOT declare a `<link rel="canonical">` and should
-  // emit `<meta name="robots" content="noindex, follow" />` so search engines
-  // follow outbound links back to the site without indexing the 404 error page.
   const isErrorPage = canonicalPath === '/404';
   const canonicalUrl = `https://storetrainer.raggiesoft.com${canonicalPath === '/' ? '' : canonicalPath}`;
   const robotsMetaHtml = noindex
@@ -804,20 +524,15 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
   const canonicalLinkHtml = isErrorPage
     ? ''
     : `\n    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`;
-  const ogImage = 'https://assets.raggiesoft.com/raggiesoft-corporate/images/og/raggiesoft-corporate-og.jpg';
+  const ogImage = 'https://assets.raggiesoft.com/storetrainer/screenshots/storetrainer-v2-library-dark.png';
 
-  // Primary Netscape toolbar navigation routes.
   const navItems = [
-    { href: '/', label: '🏠 Home & Editions' },
+    { href: '/', label: '🏠 Home & 1998 Story' },
+    { href: '/screenshots', label: '🖼️ Screenshots & Tour' },
     { href: '/source', label: '💾 Source Archive (v1.0 • v1.1 • v2.0)' },
-    { href: '/installer', label: '📦 Setup & Upgrade Scripts' }
+    { href: '/installer', label: '📦 Downloads & Upgrade Guide' }
   ];
 
-  // Transform the `navItems` array into HTML `<li>` items using `.map(...)` + `.join(...)`.
-  // When `item.href === canonicalPath`, we add `aria-current="page"`:
-  //   1. Accessibility: Screen readers announce "current page" to blind/low-vision users.
-  //   2. Visual UI: `win98-netscape.css` styles `.win-btn[aria-current="page"]` with
-  //      inverted 3D bevels so the active page button looks physically pressed down!
   const navHtml = navItems
     .map((item) => {
       const isCurrent = item.href === canonicalPath;
@@ -825,32 +540,6 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
     })
     .join('\n            ');
 
-  /*
-   * READ-ALONG GUIDE TO THE HTML DOCUMENT TEMPLATE BELOW:
-   *   1. Synchronous FOUC-Prevention Script in `<head>`:
-   *      Before the browser paints `<body>`, a tiny inline `<script>` checks
-   *      `localStorage.getItem('color-scheme')` and `matchMedia` to set
-   *      `data-theme="light|dark"` on `<html>` immediately. That prevents a
-   *       jarring white flash ("Flash of Unstyled Content" / FOUC) when loading
-   *      a page in Dark Mode!
-   *   2. OpenGraph (`og:*`), Twitter Cards, & Schema.org JSON-LD (`@graph`):
-   *      Provides rich link previews on chat/social platforms and machine-readable
-   *      `SoftwareApplication` / `WebSite` / `WebPage` structured data serialized
-   *      safely via `JSON.stringify(...)`.
-   *   3. Accessibility Landmarks & Keyboard Navigation:
-   *      - `<a href="#content" class="skip-link">` lets keyboard users press
-   *        `Tab` + `Enter` to jump straight to `<main id="content">`.
-   *      - `<main id="content" ... tabindex="-1">`: Setting `tabindex="-1"`
-   *        allows the `#content` anchor jump to move keyboard focus directly
-   *        onto `<main>` without placing `<main>` into normal `Tab` stops.
-   *      - Decorative Win32 window chrome (`🖳`, `[_] [□] [×]`, Netscape `N`
-   *        throbber) uses `aria-hidden="true"` so screen readers skip visual
-   *        noise and read meaningful headings and links cleanly.
-   *   4. Deferred Scripts (`defer` at bottom of `<body>`):
-   *      `defer` downloads `netscape-ui.js` and `raggiesoft-network.js` in
-   *      parallel without blocking HTML rendering, executing them in order once
-   *      the DOM is ready.
-   */
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -886,10 +575,10 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
           '@type': 'SoftwareApplication',
           '@id': 'https://storetrainer.raggiesoft.com/#software',
           name: 'RaggieSoft StoreTrainer',
-          alternateName: 'TStore.exe',
+          alternateName: 'StoreTrainer.exe / TStore.exe',
           url: 'https://storetrainer.raggiesoft.com',
-          downloadUrl: 'https://assets.raggiesoft.com/storetrainer/tssetup100.exe',
-          softwareVersion: '1.0',
+          downloadUrl: 'https://assets.raggiesoft.com/storetrainer/tssetup110.exe',
+          softwareVersion: '2.0',
           applicationCategory: 'UtilitiesApplication, GameApplication',
           operatingSystem: 'Windows',
           license: 'https://opensource.org/licenses/MIT',
@@ -923,7 +612,7 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
       ]
     })}</script>
     <link rel="icon" type="image/png" href="https://assets.raggiesoft.com/raggiesoft-corporate/images/logos/raggiesoft-logo.png" />
-    <link rel="stylesheet" href="https://assets.raggiesoft.com/storetrainer/css/win98-netscape.css?v=20261121e" />
+    <link rel="stylesheet" href="https://assets.raggiesoft.com/storetrainer/css/win98-netscape.css?v=20261202a" />
     <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261121e" />
     <!-- Google Analytics 4 (GA4) Telemetry Integration (G-P9RG9JVYB6) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
@@ -987,8 +676,9 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
           <div class="netscape-menubar" role="navigation" aria-label="Application Menu Bar">
             <ul class="netscape-menu-items">
               <li><a href="/"><u>F</u>ile</a></li>
+              <li><a href="/screenshots"><u>S</u>creenshots</a></li>
               <li><a href="/source"><u>E</u>dit / Source</a></li>
-              <li><a href="/installer"><u>V</u>iew Installer</a></li>
+              <li><a href="/installer"><u>D</u>ownloads</a></li>
               <li class="menu-item-crosssite"><a href="https://raggiesoft.com"><u>H</u>ub</a></li>
               <li class="menu-item-crosssite"><a href="https://music.raggiesoft.com"><u>M</u>usic</a></li>
               <li class="menu-item-crosssite"><a href="https://books.raggiesoft.com"><u>B</u>ooks</a></li>
@@ -998,7 +688,7 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
               <li class="menu-item-crosssite"><a href="https://michaelpragsdale.com"><u>A</u>rchitect</a></li>
               <li class="menu-item-crosssite"><a href="https://nebulae.raggiesoft.com"><u>N</u>ebulae Sitemap</a></li>
             </ul>
-            <span class="netscape-era-note">v1.0 Pre-AI Archive • v1.1 Retro PC • v2.0 Modern Desktop</span>
+            <span class="netscape-era-note">Born in 1998 • v1.0 Pre-AI • v1.1 Retro PC • v2.0 Modern Desktop</span>
           </div>
 
           <!-- Navigation Toolbar -->
@@ -1056,6 +746,7 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
         <p style="margin: 0 0 0.5rem;">
           <strong>RaggieSoft Ecosystem Links:</strong>
           <a href="https://raggiesoft.com">RaggieSoft Hub</a> •
+          <a href="https://launcher.raggiesoft.com">RaggieSoft Launcher</a> •
           <a href="https://corporate.raggiesoft.com">RaggieSoft Media</a> •
           <a href="https://michaelpragsdale.com">Michael P. Ragsdale Portfolio</a> •
           <a href="https://music.raggiesoft.com">The Listening Room</a> •
@@ -1070,12 +761,12 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
           <a href="https://raggiesoft.com/about/ai-disclaimer">AI &amp; Creative Process | RaggieSoft Governance</a>
         </p>
         <p style="margin: 0;">
-          <strong>Fictitious Persons &amp; Entities Disclaimer:</strong> While <strong>RaggieSoft StoreTrainer</strong> is a real-world desktop utility authored by <strong>Michael P. Ragsdale</strong>, all narrative characters, bands, biographies, universities (including Commonwealth Polytechnic Institute / CPI, The Forgers, and The Crucible), corporations (including OmniCorp, Apex Records, Prairie Coachworks, and Sainte-Claire), transit agencies (Blue Ridge Transit and Coastal Virginia Transit Authority), in-universe legal filings, and any entity with <strong>&ldquo;LLC&rdquo;</strong>, <strong>&ldquo;Trust&rdquo;</strong>, or <strong>&ldquo;Holdings&rdquo;</strong> in its name across the wider RaggieSoft network are works of fiction. Any resemblance to actual persons (living or dead), businesses, institutions, or events is purely coincidental.
+          <strong>Fictitious Persons &amp; Entities Disclaimer:</strong> While <strong>RaggieSoft StoreTrainer</strong> is a real-world desktop utility authored by <strong>Michael P. Ragsdale</strong>, all narrative characters, bands, biographies, universities (including Commonwealth Polytechnic Institute / CPI, Virginia Dominion University / VDU, The Forgers, and The Crucible), corporations (including OmniCorp, Apex Records, Prairie Coachworks, and Sainte-Claire), transit agencies (Blue Ridge Transit and Coastal Virginia Transit Authority), in-universe legal filings, and any entity with <strong>&ldquo;LLC&rdquo;</strong>, <strong>&ldquo;Trust&rdquo;</strong>, or <strong>&ldquo;Holdings&rdquo;</strong> in its name across the wider RaggieSoft network are works of fiction. Any resemblance to actual persons (living or dead), businesses, institutions, or events is purely coincidental.
         </p>
       </div>
     </div>
 
-    <!-- Classic Desktop Taskbar (Transforms into Quantum OS 98 Holiday Taskbar during Holiday Mode) -->
+    <!-- Classic Desktop Taskbar -->
     <div class="win98-taskbar win-outset" role="region" aria-label="Classic Desktop Taskbar">
       <div class="win98-taskbar-left">
         <a href="/" class="win-btn win98-start-btn">
@@ -1084,7 +775,7 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
         </a>
         <span class="win98-task-tab win-inset">
           <span aria-hidden="true">💾</span>
-          <span>RaggieSoft StoreTrainer (v1.0 • v1.1 • v2.0)</span>
+          <span>RaggieSoft StoreTrainer (1998–2026)</span>
         </span>
       </div>
       <div class="win98-systray win-inset" aria-label="Desktop Status Tray">
@@ -1093,7 +784,7 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
       </div>
     </div>
 
-    <script src="https://assets.raggiesoft.com/storetrainer/js/netscape-ui.js?v=20261115h" defer></script>
+    <script src="https://assets.raggiesoft.com/storetrainer/js/netscape-ui.js?v=20261202a" defer></script>
     <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261125g" defer></script>
   </body>
 </html>`;
@@ -1101,76 +792,120 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
 
 /*
  * ============================================================================
- * SECTION 6: Individual Route Page Renderers (`/`, `/source`, `/installer`)
+ * SECTION 6: Route Page Renderers (`/`, `/screenshots`, `/source`, `/installer`)
  * ============================================================================
  */
 
 /**
- * Compiles `/index.html` — The main StoreTrainer portal, `tssetup100.exe`
- * download CTA, `.sfile` game-profile specification, and Supported PC Systems
- * compatibility matrix.
+ * Helper rendering a screenshot `<figure>` card pointing to the shared assets host.
  *
- * TEACHING NOTE — Inline CSS Custom Properties for Responsive Tables:
- *   Look closely at `<div class="table-wrapper" style="--label-2: 'Supported Releases'; --label-3: 'Notes';">`
- *   inside `bodyHtml` below! That passes custom column labels directly to
- *   `win98-netscape.css`, which uses CSS `@container (width < 600px)` to
- *   reflow table rows into stacked mobile Win32 cards with bold inline prefixes
- *   (`Supported Releases: ...`, `Notes: ...`)—all with zero JavaScript!
+ * @param {{file: string, title: string, badge: string, wide: boolean, caption: string}} item
+ * @returns {string}
+ */
+function renderScreenshotCard(item) {
+  const imgUrl = `https://assets.raggiesoft.com/storetrainer/screenshots/${item.file}`;
+  return `
+      <figure class="retro-dialog-card screenshot-card${item.wide ? ' screenshot-card-wide' : ''}">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+          <strong style="color: var(--doc-heading);">${escapeHtml(item.title)}</strong>
+          <span class="roadmap-badge">${escapeHtml(item.badge)}</span>
+        </div>
+        <a href="${escapeHtml(imgUrl)}" target="_blank" rel="noopener noreferrer" class="screenshot-frame" aria-label="Open full-resolution screenshot: ${escapeHtml(item.title)}">
+          <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)} — ${escapeHtml(item.caption)}" loading="lazy" />
+        </a>
+        <figcaption class="screenshot-caption">${escapeHtml(item.caption)}</figcaption>
+      </figure>`;
+}
+
+/**
+ * Compiles `/index.html` — The main StoreTrainer portal featuring the 1998
+ * Visual Basic 6.0 origin story, live screenshots preview, edition matrix,
+ * `.stfx` / `.stf` overview, feature wishlist, and multi-track roadmap.
  *
  * @param {Array<{id: string, title: string, category: string, path: string, description: string, code: string}>} sourceFiles
  * @returns {string}
  */
 function renderHomePage(sourceFiles) {
+  const heroShotsHtml = [SCREENSHOT_ITEMS[1], SCREENSHOT_ITEMS[2], SCREENSHOT_ITEMS[3]]
+    .map(renderScreenshotCard)
+    .join('\n');
+
   const bodyHtml = `
     <div class="retro-banner">
-      <h1>RaggieSoft StoreTrainer — PC Game &amp; Trainer Organizer (v1.0 • v1.1 • v2.0)</h1>
+      <h1>RaggieSoft StoreTrainer — Born in 1998, Built for Classic &amp; Modern PC Gaming</h1>
       <p style="margin: 0 0 0.85rem; font-size: 1.02rem;">
-        <strong>RaggieSoft StoreTrainer</strong> is a free desktop organizer created by <strong>Michael P. Ragsdale</strong> for keeping your classic and modern PC games paired with their companion <strong>game trainers (cheat utilities)</strong>, downloaded <code>.zip</code> trainer archives, save-game backups, and floating shortcut cheat cards. Originally hand-written between 2018 and 2020 inside a <strong>Windows 2000 Professional SP4</strong> setup before AI tools existed, StoreTrainer now spans <strong>three preserved generations</strong> — evolving classic <code>My StoreFiles</code> (<code>.stf</code>) into modern <code>Documents\\StoreFiles</code> (<code>.stfx</code>) with a built-in <strong>StoreFile Upgrade Wizard</strong> that keeps your original files untouched!
+        <strong>RaggieSoft StoreTrainer</strong> is a free desktop game and companion trainer organizer created by <strong>Michael P. Ragsdale</strong>. Pair your favorite classic and modern PC games with their companion <strong>game trainers (cheat utilities)</strong>, downloaded <code>.zip</code> trainer archives, <strong>StoreScript</strong> save-game boosters, automatic save-game backups, classic <code>.NFO</code> ASCII art readmes, and floating Always-On-Top shortcut cheat cards.
       </p>
       <div class="hero-cta-row">
-        <a href="https://github.com/raggiesoft/storetrainer" target="_blank" rel="noopener noreferrer" class="win-btn win-btn-primary">
-          🗂️ Browse Official GitHub Repository (v1.0 Archive, v1.1 Retro &amp; v2.0) →
+        <a href="https://launcher.raggiesoft.com" class="win-btn win-btn-primary">
+          🚀 Get StoreTrainer 2.0 via RaggieSoft Launcher →
         </a>
-        <a href="https://assets.raggiesoft.com/storetrainer/tssetup100.exe" class="win-btn">
-          💾 Download Classic Pre-AI Installer: tssetup100.exe (v1.0)
+        <a href="https://assets.raggiesoft.com/storetrainer/tssetup110.exe" class="win-btn">
+          💾 Download Classic Retro Setup: tssetup110.exe (v1.1 • Windows 95+)
+        </a>
+        <a href="/screenshots" class="win-btn">
+          🖼️ View All 6 App Screenshots →
         </a>
         <a href="/source" class="win-btn">
-          🔍 Inspect Source Code (${sourceFiles.length} Files) →
-        </a>
-        <a href="/installer" class="win-btn">
-          📦 Inspect Setup &amp; Upgrade Scripts →
+          🔍 Browse Source Archive (${sourceFiles.length} Files) →
         </a>
       </div>
     </div>
 
+    <section class="retro-dialog-card" style="margin-bottom: 1.5rem;" aria-labelledby="origin-story-heading">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem;">
+        <h2 id="origin-story-heading" style="margin-top: 0; border: 0;">The 1998 Visual Basic 6.0 Origin Story</h2>
+        <span class="roadmap-badge">1998 → 2020 → Today</span>
+      </div>
+      <p style="margin-top: 0.25rem;">
+        Back in <strong>1998</strong>, <strong>StoreTrainer</strong> was the very first computer program Michael P. Ragsdale ever started building in <strong>Microsoft Visual Basic 6.0</strong> — born out of a simple everyday annoyance: keeping downloaded single-player PC game trainers matched up with the right game folders and command-line flags without cluttering the desktop.
+      </p>
+      <p>
+        That original 1998 source code was lost to old hard drives long ago. Between <strong>2018 and 2020</strong> — years before modern AI coding tools existed — Michael sat down inside a <strong>Windows 2000 Professional SP4</strong> setup and rebuilt <strong>StoreTrainer Version 1.0</strong> completely by hand from memory in Visual Basic 6.0, right down to the classic wrench icon from Visual Studio 6.0&rsquo;s graphics library.
+      </p>
+      <p style="margin-bottom: 0;">
+        Today, StoreTrainer honors every chapter of that history: <strong>Version 1.0</strong> remains frozen forever as a byte-for-byte pre-AI historical archive; <strong>Version 1.1</strong> continues the genuine Visual Basic 6.0 SP6 + Wizard95-style setup line for retro gaming PCs all the way back to <strong>Windows 95</strong>; and <strong>Version 2.0</strong> brings StoreTrainer to modern Windows desktops with zero extra software prerequisites, automatic non-destructive StoreFile upgrades, and a <strong>1998 Compact Mode (<code>Ctrl+M</code>)</strong> toggle that brings back that original single-window spirit in one keystroke.
+      </p>
+    </section>
+
+    <section aria-labelledby="home-screenshots-heading">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem;">
+        <h2 id="home-screenshots-heading" style="margin-top: 0;">Inside StoreTrainer 2.0 — Live Desktop Tour</h2>
+        <a href="/screenshots" class="win-btn">🖼️ Open Full 6-Photo Screenshot Gallery →</a>
+      </div>
+      <div class="screenshot-grid">
+        ${heroShotsHtml}
+      </div>
+    </section>
+
     <div class="retro-grid-2">
       <section class="retro-dialog-card" aria-labelledby="editions-heading">
-        <h2 id="editions-heading" style="margin-top: 0;">Three Generations, Seamless Upgrade Path</h2>
+        <h2 id="editions-heading" style="margin-top: 0;">Office 97 → Office 2000 Seamless Upgrade</h2>
         <p>
-          <strong>StoreTrainer 2.0 (Modern Desktop &amp; RaggieSoft Launcher Edition):</strong> Introduces modern <code>.stfx</code> profiles in <code>Documents\\StoreFiles</code>, a 3-step <strong>StoreFile Upgrade Wizard</strong>, built-in <strong>Trainer ZIP Archive Extraction</strong> (including directly into your game&rsquo;s folder!), multiple trainers per game, <em>Launch with Trainer</em> vs. <em>Launch Clean</em> buttons, pre-launch <strong>Save-Game Backups</strong>, a classic <code>.NFO</code> ASCII art viewer, a floating Always-On-Top <strong>Cheat Card</strong>, and automatic trainer cleanup when you exit your game.
+          <strong>Upgrading from StoreTrainer 1.0 or 1.1 to 2.0:</strong> Modeled after how Microsoft Office 2000 smoothly upgraded Office 97 without making you run an old uninstaller first, StoreTrainer 2.0&rsquo;s setup wizard automatically detects classic v1.0 or v1.1 installations, quietly replaces the old program files with full automatic rollback protection if you cancel, and leaves shared classic system components untouched.
         </p>
         <p style="margin-bottom: 0;">
-          <strong>StoreTrainer 1.1 (Classic Retro Edition) &amp; Frozen 1.0 Archive:</strong> Keeps full support alive for vintage <strong>Windows 95, Windows 98, NT 4.0, and Windows 2000</strong> gaming PCs (bundling classic system redistributables for bare-metal retro installs) with full forward/backward <code>.stf</code> compatibility between v1.0 and v1.1, plus built-in software update checks on modern PCs.
+          <strong>Non-Destructive StoreFile Upgrade Wizard:</strong> Just like <code>.doc</code> evolved into <code>.docx</code>, StoreTrainer 2.0 imports your classic <code>My StoreFiles\\*.stf</code> profiles into modern <code>Documents\\StoreFiles\\*.stfx</code> profiles while keeping every original <code>.stf</code> file 100% intact.
         </p>
       </section>
 
       <section class="retro-dialog-card" aria-labelledby="sfile-spec-heading">
         <h2 id="sfile-spec-heading" style="margin-top: 0;">Modern <code>.stfx</code> &amp; Classic <code>.stf</code> Profiles</h2>
         <p>
-          Just like <code>.doc</code> evolved into <code>.docx</code>, StoreTrainer 2.0 upgrades classic <code>My StoreFiles\\*.stf</code> profiles into rich <code>Documents\\StoreFiles\\*.stfx</code> files while keeping your classic <code>.stf</code> files 100% intact:
+          Each modern <code>.stfx</code> profile stores multiple trainer slots, StoreScript save-game boosters, save backup settings, classic processor core limits, and shortcut cheat sheets in clean, readable text:
         </p>
-        <pre class="code-viewer" style="max-height: 200px; margin: 0;">{
+        <pre class="code-viewer" style="max-height: 215px; margin: 0;">{
   "schemaVersion": "2.0",
-  "displayName": "Command &amp; Conquer: Red Alert 2",
-  "category": "Strategy &amp; Simulation",
+  "displayName": "Ad Astra: Orbital Command",
+  "category": "Space Strategy",
   "autoCloseTrainerOnGameExit": true,
   "backupSavesBeforeLaunch": true,
-  "gamePath": "C:\\\\Games\\\\RA2\\\\ra2.exe",
+  "gamePath": "C:\\\\Games\\\\AdAstraOrbital\\\\OrbitalCommand.exe",
   "trainers": [
-    { "label": "+12 Campaign Trainer", "path": "C:\\\\Games\\\\RA2\\\\trn.exe" }
+    { "label": "+8 Campaign &amp; Fleet Trainer", "path": "C:\\\\Games\\\\AdAstraOrbital\\\\OrbitalTrn.exe" }
   ],
   "hotkeys": [
-    { "keys": "Numpad 1", "effect": "Unlimited Credits" }
+    { "keys": "Numpad 1", "effect": "Unlimited Campaign Credits" }
   ]
 }</pre>
       </section>
@@ -1178,85 +913,134 @@ function renderHomePage(sourceFiles) {
 
     <section aria-labelledby="os-matrix-heading">
       <h2 id="os-matrix-heading">Choose the Right Edition for Your PC</h2>
-      <div class="table-wrapper" style="--label-2: 'Supported PCs'; --label-3: 'Highlights';">
+      <div class="table-wrapper" style="--label-2: 'Supported PCs'; --label-3: 'Highlights &amp; Downloads';">
         <table class="retro-table">
           <thead>
             <tr>
               <th scope="col">StoreTrainer Edition</th>
               <th scope="col">Supported PCs</th>
-              <th scope="col">Highlights</th>
+              <th scope="col">Highlights &amp; Downloads</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>StoreTrainer 2.0 (Modern Edition)</strong></td>
+              <td><strong>StoreTrainer 2.0 (Modern Native Edition)</strong></td>
               <td>Modern Windows Desktops &amp; Laptops (via <strong>RaggieSoft Launcher</strong> or Standalone Setup)</td>
-              <td>Live searchable library sidebar, drag-and-drop, hotkey notes, trainer file change warnings, Light &amp; Dark themes, and automatic in-place upgrade from v1.0 or v1.1.</td>
+              <td>Zero extra runtime downloads required! Includes searchable Two-Column Library, <code>Ctrl+M</code> 1998 Compact Mode, <strong>StoreScript</strong> save-game patcher, Trainer <code>.ZIP</code> unpacker, Save-Game Backup insurance, <code>.NFO</code> ASCII art viewer, Floating Cheat Card, offline <code>F1</code> User Guide, and automatic upgrade from v1.0/v1.1.</td>
             </tr>
             <tr>
               <td><strong>StoreTrainer 1.1 (Classic Retro Edition)</strong></td>
               <td>Windows 95, 98, ME, NT 4.0 SP3+, Windows 2000 SP4, XP, Vista, 7, 8.1, and newer</td>
-              <td>Double-click <code>.stf</code> launching, <code>/l</code> &amp; <code>/e</code> switches, launch delay timer, Recent StoreFiles menu, in-place patcher from v1.0, and RaggieSoft Launcher discovery.</td>
+              <td>Compiled natively in Visual Basic 6.0 SP6 with InstallSpiderUI Wizard95 setup! Adds <strong>Play Game Only</strong> (<code>Ctrl+G</code> &amp; <code>/g</code>), <code>/l</code> &amp; <code>/e</code> switches, 0–30s launch delay, and Recent StoreFiles. Download <a href="https://assets.raggiesoft.com/storetrainer/tssetup110.exe"><strong>tssetup110.exe</strong></a> (full setup) or <a href="https://assets.raggiesoft.com/storetrainer/tspatch110.exe"><strong>tspatch110.exe</strong></a> (v1.0 → v1.1 patch).</td>
             </tr>
             <tr>
               <td><strong>StoreTrainer 1.0 (Pre-AI Historical Archive)</strong></td>
-              <td>Preserved byte-for-byte in <a href="https://github.com/raggiesoft/storetrainer" target="_blank" rel="noopener noreferrer">github.com/raggiesoft/storetrainer</a></td>
-              <td>100% untouched 2018–2022 historical snapshot (tag <code>v1.0.0-pre-ai</code>) documenting Michael P. Ragsdale&rsquo;s pre-AI desktop craftsmanship.</td>
+              <td>Preserved byte-for-byte on <a href="https://github.com/raggiesoft/storetrainer" target="_blank" rel="noopener noreferrer">GitHub</a> &amp; <a href="https://assets.raggiesoft.com/storetrainer/tssetup100.exe">tssetup100.exe</a></td>
+              <td>100% untouched 2018–2020 memory reconstruction of Michael&rsquo;s lost 1998 first Visual Basic 6.0 program (annotated tag <code>v1.0.0-pre-ai</code>).</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
+
+    <section aria-labelledby="roadmap-heading">
+      <h2 id="roadmap-heading">Multi-Track Roadmap &amp; Upcoming Feature Ideas</h2>
+      <div class="retro-grid-2">
+        <div class="retro-dialog-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <h3 style="margin: 0;">Modern Desktop Track (v2.0 → v2.x+)</h3>
+            <span class="roadmap-badge">Active Flagship</span>
+          </div>
+          <ul style="margin: 0; padding-left: 1.2rem;">
+            <li><strong>Shipped in v2.0:</strong> Native instant-launch desktop engine, Two-Column Library + <code>Ctrl+M</code> 1998 Compact Mode, 3-Step <code>.stf</code> Upgrade Wizard, <strong>StoreScript</strong> save-game patcher, Trainer <code>.ZIP</code> unpacker, rolling Save-Game Backups, <code>.NFO</code> ASCII box-art reader, Floating Cheat Card, processor core limiter for classic games, and offline <code>F1</code> User Guide.</li>
+            <li><strong>Planned for v2.1 — Portable Game-Drive Mode:</strong> Store relative paths when your games and StoreFiles live together on an external USB SSD so profiles move seamlessly between desktop and laptop PCs.</li>
+            <li><strong>Planned for v2.2 — Gamepad Cheat Card &amp; Display Restore:</strong> Optional controller button notes on the Floating Cheat Card plus automatic desktop screen-resolution restore if an early-2000s fullscreen game exits at 800&times;600.</li>
+            <li><strong>Planned for v2.3 — Starter StoreScript Templates:</strong> Built-in wizard templates for creating safe JSON, INI, and binary save-file boosters with automatic checksum updates.</li>
+          </ul>
+        </div>
+
+        <div class="retro-dialog-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <h3 style="margin: 0;">Classic Retro PC Track (v1.1 → v1.x)</h3>
+            <span class="roadmap-badge">Windows 95–2000 Preservation</span>
+          </div>
+          <ul style="margin: 0; padding-left: 1.2rem;">
+            <li><strong>Shipped in v1.1:</strong> Native Visual Basic 6.0 SP6 build preserving Windows 95 compatibility, <em>Play Game Only</em> button &amp; <code>/g</code> Explorer verb, <code>/l</code> silent launch, 0–30s launch delay, Recent StoreFiles menu, and digitally signed <code>tssetup110.exe</code> &amp; <code>tspatch110.exe</code> installers.</li>
+            <li><strong>Planned for v1.2 — Drive-Letter Batch Relocator:</strong> Update <code>C:\\Games</code> to <code>D:\\Games</code> across an entire folder of classic <code>.stf</code> StoreFiles when swapping retro hard drives or CompactFlash cards.</li>
+            <li><strong>Planned for v1.2 — Classic Offline Help File:</strong> Companion vintage <code>.hlp</code> topic guide for offline Windows 95, Windows 98 SE, and Windows 2000 retro gaming rigs.</li>
+            <li><strong>Permanent Pledge:</strong> Version 1.0 (<code>tssetup100.exe</code> and <code>archive/pre-ai-vb6/</code>) will never be modified, standing permanently as hand-coded pre-AI proof.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
   `;
 
-  // Wrap the home page body inside the Netscape Communicator 4.78 window frame.
   return renderNetscapeShell({
-    title: 'RaggieSoft StoreTrainer | PC Game & Trainer Manager',
-    description: 'Official portal for RaggieSoft StoreTrainer (TStore.exe)—a hand-written utility to store and launch PC games and game trainers on classic and modern PCs.',
+    title: 'RaggieSoft StoreTrainer | Born in 1998 • Game & Trainer Hub',
+    description: 'Born in 1998 in Visual Basic 6.0: organize PC games, companion trainers, StoreScript save boosters, save backups, and cheat cards on retro and modern PCs.',
     canonicalPath: '/',
     bodyHtml
   });
 }
 
 /**
- * Compiles `/source/index.html` — The interactive Visual Basic 6.0 (`TStore.vbp`),
- * Win32 API module, documentation, and VB.NET (`TStore.NET`) source code museum.
+ * Compiles `/screenshots/index.html` — Full 6-photo visual tour of StoreTrainer 2.0
+ * (Daylight & Midnight Dark themes, 1998 Compact Mode, StoreScript Save-Game Patcher,
+ * Classic .NFO ASCII Art Reader, and Floating Cheat Card).
  *
- * TEACHING NOTE — Functional Array Pipeline (`.filter` -> `.map` -> `.join`):
- *   1. `sourceFiles.filter((f) => f.category !== 'NSIS Installer')` creates a
- *      new array keeping ONLY application code and docs (16 of the 18 files),
- *      leaving `sourceFiles` itself unmutated.
- *   2. `tocHtml` maps each file into an in-page jump link (`<a href="#tstore-vbp">`)
- *      that scrolls directly to `<section id="tstore-vbp">` below.
- *   3. `filesHtml` renders each module inside an accessible `<section>` paired
- *      with its `<h2>` via `aria-labelledby="heading-..."`, and wraps the raw
- *      source code inside `<pre class="code-viewer"><code>${escapeHtml(f.code)}</code></pre>`.
- *      Because `escapeHtml(f.code)` converts every `<`, `>`, and `&` into HTML
- *      entities, `<pre>` preserves exact VB6 indentation and comments verbatim!
+ * @returns {string}
+ */
+function renderScreenshotsPage() {
+  const allShotsHtml = SCREENSHOT_ITEMS.map(renderScreenshotCard).join('\n');
+
+  const bodyHtml = `
+    <h1>StoreTrainer 2.0 Screenshots &amp; Visual Feature Tour</h1>
+    <p>
+      Explore real desktop screenshots captured directly from <strong>RaggieSoft StoreTrainer 2.0</strong> — showcasing both the modern searchable Two-Column Library (in Daylight Silver &amp; Teal and Midnight Teal Dark), the nostalgic <strong>Classic 1998 Single-Window Compact Mode (<code>Ctrl+M</code>)</strong>, the built-in <strong>StoreScript Save-Game Patcher</strong>, the <strong>Classic <code>.NFO</code> ASCII Art Reader</strong>, and the <strong>Always-On-Top Shortcut Cheat Card</strong>. Click any screenshot to open its full-resolution image.
+    </p>
+    <div class="retro-banner">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+        <span><strong>Tip:</strong> Every game title shown in these screenshots (<em>Ad Astra: Orbital Command</em>, <em>Ironstone Tactics &rsquo;99</em>, <em>Prairie Coachworks Dispatch</em>, and <em>Starlight Drift 2000</em>) hails from original RaggieSoft creative worlds!</span>
+        <a href="/installer" class="win-btn win-btn-primary">📦 Downloads &amp; Upgrade Guide →</a>
+      </div>
+    </div>
+    <div class="screenshot-grid">
+      ${allShotsHtml}
+    </div>
+  `;
+
+  return renderNetscapeShell({
+    title: 'Screenshots & Visual Tour | RaggieSoft StoreTrainer',
+    description: 'See real screenshots of RaggieSoft StoreTrainer 2.0: Daylight & Dark themes, 1998 Compact Mode, StoreScript save patcher, .NFO reader, and Cheat Card.',
+    canonicalPath: '/screenshots',
+    bodyHtml
+  });
+}
+
+/**
+ * Compiles `/source/index.html` — Multi-generation open-source code browser
+ * spanning StoreTrainer 2.0, Classic v1.1, and the untouched Pre-AI v1.0 Archive.
  *
  * @param {Array<{id: string, title: string, category: string, path: string, description: string, code: string}>} sourceFiles
  * @returns {string}
  */
 function renderSourcePage(sourceFiles) {
-  // Keep everything except NSIS installer scripts (which live on `/installer`).
-  const vbFiles = sourceFiles.filter((f) => f.category !== 'NSIS Installer');
+  const appFiles = sourceFiles.filter((f) => f.category !== 'Setup & Upgrade Scripts');
 
-  // Build the bulleted Table of Contents index at the top of `/source`.
-  const tocHtml = vbFiles
+  const tocHtml = appFiles
     .map(
       (f) =>
         `<li><a href="#${escapeHtml(f.id)}"><strong>${escapeHtml(f.path)}</strong></a> — ${escapeHtml(f.description)}</li>`
     )
     .join('\n          ');
 
-  // Build one raised Win32 dialog card (`retro-dialog-card`) per source module.
-  const filesHtml = vbFiles
+  const filesHtml = appFiles
     .map(
       (f) => `
       <section id="${escapeHtml(f.id)}" class="retro-dialog-card" style="margin-bottom: 1.5rem;" aria-labelledby="heading-${escapeHtml(f.id)}">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem;">
           <h2 id="heading-${escapeHtml(f.id)}" style="margin: 0; border: 0;">${escapeHtml(f.title)}</h2>
-          <span style="font-family: monospace; font-weight: 700;">[${escapeHtml(f.category)}]</span>
+          <span class="roadmap-badge">${escapeHtml(f.category)}</span>
         </div>
         <p style="margin: 0.4rem 0 0.75rem;">${escapeHtml(f.description)}</p>
         <pre class="code-viewer"><code>${escapeHtml(f.code)}</code></pre>
@@ -1265,12 +1049,12 @@ function renderSourcePage(sourceFiles) {
     .join('\n');
 
   const bodyHtml = `
-    <h1>StoreTrainer Source Code Inspector (v2.0 Modern • v1.1 Retro • v1.0 Pre-AI Archive)</h1>
+    <h1>StoreTrainer Source Code Archive (v2.0 Modern • v1.1 Retro • v1.0 Pre-AI)</h1>
     <p>
-      Explore the open-source evolution of <strong>RaggieSoft StoreTrainer</strong> — from the untouched 2018–2020 pre-AI code built in a Windows 2000 Professional SP4 setup, to Classic Retro Edition v1.1, to StoreTrainer 2.0. View the full repository and release tags on <a href="https://github.com/raggiesoft/storetrainer" target="_blank" rel="noopener noreferrer">GitHub (raggiesoft/storetrainer)</a> under the <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT License</a>.
+      Explore the complete open-source evolution of <strong>RaggieSoft StoreTrainer</strong> — from the untouched 2018–2020 pre-AI Visual Basic 6.0 reconstruction of Michael P. Ragsdale&rsquo;s first 1998 program, to Classic Retro Edition v1.1, to StoreTrainer 2.0 and its sample <strong>StoreScript</strong> save-game boosters. Browse the full repository on <a href="https://github.com/raggiesoft/storetrainer" target="_blank" rel="noopener noreferrer">GitHub (raggiesoft/storetrainer)</a> under the <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT License</a>.
     </p>
     <div class="retro-banner">
-      <h2 style="margin-top: 0;">Source File Index (${vbFiles.length} Modules &amp; Views)</h2>
+      <h2 style="margin-top: 0;">Source File Index (${appFiles.length} Modules &amp; Sample Scripts)</h2>
       <ul style="margin: 0; padding-left: 1.25rem;">
         ${tocHtml}
       </ul>
@@ -1279,53 +1063,60 @@ function renderSourcePage(sourceFiles) {
   `;
 
   return renderNetscapeShell({
-    title: 'VB6 & .NET Source Code | RaggieSoft StoreTrainer',
-    description: 'Inspect the original Visual Basic 6.0 (TStore.vbp), Win32 API modules, and VB.NET source code for RaggieSoft StoreTrainer.',
+    title: 'Source Code Archive (1998–2026) | RaggieSoft StoreTrainer',
+    description: 'Inspect the open-source C++20, StoreScript, and Visual Basic 6.0 code across StoreTrainer v2.0, Classic Retro v1.1, and the Pre-AI v1.0 Archive.',
     canonicalPath: '/source',
     bodyHtml
   });
 }
 
 /**
- * Compiles `/installer/index.html` — Showcasing the Nullsoft Scriptable Install
- * System (NSIS) Wizard95 scripts (`TSSetup.nsi` & `TSSetup-Patch.nsi`) and
- * Visual Basic 6.0 SP6 runtime DLL deployment logic.
+ * Compiles `/installer/index.html` — Downloads, Office 97 -> Office 2000
+ * upgrade explanation, and setup scripts across v2.0, v1.1, and v1.0.
  *
  * @param {Array<{id: string, title: string, category: string, path: string, description: string, code: string}>} sourceFiles
  * @returns {string}
  */
 function renderInstallerPage(sourceFiles) {
-  // Filter strictly to the two `'NSIS Installer'` scripts (`TSSetup.nsi` and `TSSetup-Patch.nsi`).
-  const nsisFiles = sourceFiles.filter((f) => f.category === 'NSIS Installer');
+  const setupFiles = sourceFiles.filter((f) => f.category === 'Setup & Upgrade Scripts');
 
-  // Render each `.nsi` installer script safely escaped inside `<pre class="code-viewer"><code>`.
-  const filesHtml = nsisFiles
+  const filesHtml = setupFiles
     .map(
       (f) => `
       <section id="${escapeHtml(f.id)}" class="retro-dialog-card" style="margin-bottom: 1.5rem;" aria-labelledby="heading-${escapeHtml(f.id)}">
-        <h2 id="heading-${escapeHtml(f.id)}" style="margin-top: 0;">${escapeHtml(f.title)}</h2>
-        <p>${escapeHtml(f.description)}</p>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem;">
+          <h2 id="heading-${escapeHtml(f.id)}" style="margin: 0; border: 0;">${escapeHtml(f.title)}</h2>
+          <span class="roadmap-badge">${escapeHtml(f.category)}</span>
+        </div>
+        <p style="margin: 0.4rem 0 0.75rem;">${escapeHtml(f.description)}</p>
         <pre class="code-viewer"><code>${escapeHtml(f.code)}</code></pre>
       </section>`
     )
     .join('\n');
 
   const bodyHtml = `
-    <h1>Setup &amp; Seamless In-Place Upgrade Scripts (v2.0 • v1.1 Retro • v1.0 Archive)</h1>
+    <h1>Downloads, Setup &amp; Seamless Upgrade Scripts (v2.0 • v1.1 • v1.0)</h1>
     <p>
-      Inspect how <strong>RaggieSoft StoreTrainer</strong> packages both its vintage Windows 95–compatible setup and in-place patcher (v1.1) and its modern StoreTrainer 2.0 setup wizard — including automatic in-place migration from classic v1.0 and v1.1 installations that keeps your saved <code>My StoreFiles</code> library and shared classic system files safe.
+      Download the right edition of <strong>RaggieSoft StoreTrainer</strong> for your computer and inspect how StoreTrainer handles both vintage Windows 95–compatible retro installations and automatic in-place upgrades to StoreTrainer 2.0.
     </p>
     <div class="retro-banner">
-      <h2 style="margin-top: 0;">Repository &amp; Classic Download Archive</h2>
+      <h2 style="margin-top: 0;">Direct Downloads &amp; Upgrade Paths</h2>
       <p style="margin-bottom: 0.75rem;">
-        Both StoreTrainer 1.1 and StoreTrainer 2.0 integrate directly into <strong>RaggieSoft Launcher</strong>, while the original pre-AI 2020 Wizard95 setup (<code>tssetup100.exe</code>) remains available below for historical preservation.
+        <strong>Modern PCs:</strong> Install and update <strong>StoreTrainer 2.0</strong> effortlessly through <strong>RaggieSoft Launcher</strong> (which also detects classic v1.0 and v1.1 installations and upgrades them seamlessly while keeping your saved <code>My StoreFiles</code> untouched!).<br />
+        <strong>Retro Gaming PCs (Windows 95, 98, ME, NT 4.0 &amp; Windows 2000):</strong> Download digitally signed <strong>StoreTrainer 1.1</strong> below — or grab the untouched 2020 pre-AI <strong>v1.0</strong> setup for historical preservation.
       </p>
       <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
-        <a href="https://github.com/raggiesoft/storetrainer" target="_blank" rel="noopener noreferrer" class="win-btn win-btn-primary">
-          🗂️ Open GitHub Repository: raggiesoft/storetrainer
+        <a href="https://launcher.raggiesoft.com" class="win-btn win-btn-primary">
+          🚀 Get StoreTrainer 2.0 via RaggieSoft Launcher
+        </a>
+        <a href="https://assets.raggiesoft.com/storetrainer/tssetup110.exe" class="win-btn">
+          💾 Download Classic v1.1 Full Setup: tssetup110.exe (4.2 MB)
+        </a>
+        <a href="https://assets.raggiesoft.com/storetrainer/tspatch110.exe" class="win-btn">
+          🔧 Download Classic v1.0 → v1.1 Patcher: tspatch110.exe (196 KB)
         </a>
         <a href="https://assets.raggiesoft.com/storetrainer/tssetup100.exe" class="win-btn">
-          ⬇️ Download Frozen Pre-AI Setup: tssetup100.exe (v1.0)
+          🏛️ Frozen Pre-AI Archive: tssetup100.exe (v1.0 • 2020)
         </a>
       </div>
     </div>
@@ -1333,8 +1124,8 @@ function renderInstallerPage(sourceFiles) {
   `;
 
   return renderNetscapeShell({
-    title: 'NSIS Wizard95 Installer | RaggieSoft StoreTrainer',
-    description: 'Explore the NSIS Wizard95 installer scripts (TSSetup.nsi and TSSetup-Patch.nsi) and VB6 runtime deployment for RaggieSoft StoreTrainer.',
+    title: 'Downloads & Upgrade Scripts | RaggieSoft StoreTrainer',
+    description: 'Download RaggieSoft StoreTrainer v2.0, Classic Retro v1.1 (tssetup110.exe & tspatch110.exe), or the frozen v1.0 archive, and inspect the upgrade scripts.',
     canonicalPath: '/installer',
     bodyHtml
   });
@@ -1347,27 +1138,14 @@ function renderInstallerPage(sourceFiles) {
  */
 
 /**
- * Executes the complete static site build pipeline from start to finish:
- *   1. Loads the 18 VB6 / VB.NET / NSIS source files.
- *   2. Cleans `./dist` so deleted or renamed files from older builds never linger.
- *   3. Copies `src/styles/win98-netscape.css` and generated `netscape-ui.js` to
- *      both `./dist/assets/` AND the shared CDN repo (`raggiesoft-assets/storetrainer/`).
- *   4. Compiles `/index.html`, `/source/index.html`, `/installer/index.html`,
- *      and `/404.html`.
- *   5. Generates `/sitemap.xml`, `/robots.txt`, and the IndexNow verification file.
+ * Builds the complete static site into `./dist` and syncs shared CSS/JS/screenshots.
  */
 function buildStoreTrainerSite() {
-  // Step 1: Load source archive objects into memory.
   const sourceFiles = loadStoreTrainerSourceFiles();
 
-  // Step 2: Wipe `./dist` cleanly (`force: true` ignores errors if `dist/` doesn't
-  // exist yet, like `rm -rf dist`) and recreate a fresh empty `./dist` directory.
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(distDir, { recursive: true });
 
-  // Step 3A: Read the canonical stylesheet (`src/styles/win98-netscape.css`) and
-  // generate the progressive-enhancement script (`netscape-ui.js`), emitting
-  // local copies into `./dist/assets/`.
   const cssContent = fs.readFileSync(
     path.join(projectRoot, 'src', 'styles', 'win98-netscape.css'),
     'utf-8'
@@ -1376,21 +1154,29 @@ function buildStoreTrainerSite() {
   writeDistFile('assets/win98-netscape.css', cssContent);
   writeDistFile('assets/netscape-ui.js', clientJsContent);
 
-  // Step 3B: Mirror those exact CSS and JS files into `raggiesoft-assets/storetrainer/`
-  // (`https://assets.raggiesoft.com/storetrainer/...`) so the shared RaggieSoft CDN
-  // never drifts out of sync with `subdomains/storetrainer`!
   const workspaceRoot = path.resolve(projectRoot, '..', '..', '..');
   const sharedCdnCssDir = path.join(workspaceRoot, 'raggiesoft-assets', 'storetrainer', 'css');
   const sharedCdnJsDir = path.join(workspaceRoot, 'raggiesoft-assets', 'storetrainer', 'js');
+  const sharedShotsDir = path.join(workspaceRoot, 'raggiesoft-assets', 'storetrainer', 'screenshots');
   fs.mkdirSync(sharedCdnCssDir, { recursive: true });
   fs.mkdirSync(sharedCdnJsDir, { recursive: true });
   fs.writeFileSync(path.join(sharedCdnCssDir, 'win98-netscape.css'), cssContent, 'utf-8');
   fs.writeFileSync(path.join(sharedCdnJsDir, 'netscape-ui.js'), clientJsContent, 'utf-8');
 
-  // Step 4: Compile and write all static HTML pages (notice `/source` and
-  // `/installer` write `index.html` inside subdirectories so clean extensionless
-  // URLs like `https://storetrainer.raggiesoft.com/source` work natively on Nginx!).
+  // Mirror PNG screenshots into `./dist/assets/screenshots/` for offline `--serve` previews
+  if (fs.existsSync(sharedShotsDir)) {
+    const localShotsOut = path.join(distDir, 'assets', 'screenshots');
+    fs.mkdirSync(localShotsOut, { recursive: true });
+    for (const item of SCREENSHOT_ITEMS) {
+      const srcPng = path.join(sharedShotsDir, item.file);
+      if (fs.existsSync(srcPng)) {
+        fs.copyFileSync(srcPng, path.join(localShotsOut, item.file));
+      }
+    }
+  }
+
   writeDistFile('index.html', renderHomePage(sourceFiles));
+  writeDistFile('screenshots/index.html', renderScreenshotsPage());
   writeDistFile('source/index.html', renderSourcePage(sourceFiles));
   writeDistFile('installer/index.html', renderInstallerPage(sourceFiles));
   writeDistFile(
@@ -1404,23 +1190,20 @@ function buildStoreTrainerSite() {
         <div class="retro-banner">
           <h1>Page Not Found — RaggieSoft StoreTrainer</h1>
           <p style="margin: 0 0 0.85rem;">
-            The StoreTrainer page or source file link you requested could not be found. Choose one of the sections below to continue browsing or download StoreTrainer v1.0.
+            The StoreTrainer page or link you requested could not be found. Choose one of the sections below to explore StoreTrainer&rsquo;s 1998 origin story, screenshots, downloads, or open-source code archive.
           </p>
           <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
-            <a href="/" class="win-btn win-btn-primary">🏠 StoreTrainer Home &amp; Download</a>
-            <a href="/source" class="win-btn">💾 VB6 &amp; .NET Source Code</a>
-            <a href="/installer" class="win-btn">📦 NSIS Wizard95 Installer</a>
+            <a href="/" class="win-btn win-btn-primary">🏠 Home &amp; 1998 Origin Story</a>
+            <a href="/screenshots" class="win-btn">🖼️ Screenshots &amp; Tour</a>
+            <a href="/source" class="win-btn">💾 Source Code Archive</a>
+            <a href="/installer" class="win-btn">📦 Downloads &amp; Upgrade Guide</a>
           </div>
         </div>`
     })
   );
 
-  // Step 5: Build search-engine discovery files (`sitemap.xml`, `robots.txt`,
-  // and Bing/IndexNow domain key).
-  // `new Date().toISOString()` returns `'2026-11-20T05:33:11.000Z'`; `.split('T')[0]`
-  // slices off just the `'YYYY-MM-DD'` calendar date expected by XML sitemaps.
   const todayIso = new Date().toISOString().split('T')[0];
-  const canonicalRoutes = ['/', '/installer', '/source'];
+  const canonicalRoutes = ['/', '/screenshots', '/installer', '/source'];
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${canonicalRoutes
     .map((route) => {
       const loc = `https://storetrainer.raggiesoft.com${route === '/' ? '/' : route}`;
@@ -1435,23 +1218,12 @@ function buildStoreTrainerSite() {
   writeDistFile('726167676965736f6674696e6465786e.txt', '726167676965736f6674696e6465786e\n');
 
   console.log(
-    `✅ Built storetrainer.raggiesoft.com static bundle in ${distDir} (3 routes + sitemap/404 + ${sourceFiles.length} VB6/.NET/NSIS source files indexed).`
+    `✅ Built storetrainer.raggiesoft.com static bundle in ${distDir} (4 routes + sitemap/404 + ${SCREENSHOT_ITEMS.length} screenshots + ${sourceFiles.length} source files indexed).`
   );
 }
 
-// Run the static build immediately whenever `node scripts/build.mjs` executes.
 buildStoreTrainerSite();
 
-/*
- * Optional Local Preview HTTP Server (`npm run dev` -> `node scripts/build.mjs --serve`):
- *   - `process.argv` is an array of command-line strings (e.g., `['node', 'scripts/build.mjs', '--serve']`).
- *   - If `--serve` was passed, we spin up a lightweight zero-dependency HTTP server
- *     on `process.env.PORT` (defaulting to port `4323`) using `http.createServer(...)`.
- *   - For each incoming browser request (`req`), we strip any `?query` cache-buster,
- *     map directory URLs like `/source` to `dist/source/index.html`, set the matching
- *     `Content-Type` MIME header (`.css`, `.js`, or `.html`), and stream the built
- *     file back to the browser (`res.end(...)`).
- */
 if (process.argv.includes('--serve')) {
   const port = Number(process.env.PORT || 4323);
   const server = http.createServer((req, res) => {
@@ -1473,7 +1245,9 @@ if (process.argv.includes('--serve')) {
         ? 'text/css; charset=utf-8'
         : ext === '.js'
           ? 'application/javascript; charset=utf-8'
-          : 'text/html; charset=utf-8';
+          : ext === '.png'
+            ? 'image/png'
+            : 'text/html; charset=utf-8';
     res.writeHead(200, { 'Content-Type': mime });
     res.end(fs.readFileSync(filePath));
   });
