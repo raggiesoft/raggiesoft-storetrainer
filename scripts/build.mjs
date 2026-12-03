@@ -298,6 +298,13 @@ function loadStoreTrainerSourceFiles() {
       description: 'Resolves My Documents\\My StoreFiles and user settings folders across classic and modern PCs.'
     },
     {
+      id: 'v2-storetrainer-rsip',
+      title: 'storetrainer.rsip (StoreTrainer 2.0 — FullScreenTeal ACME Wizard & Feature Manifest)',
+      category: 'Setup & Upgrade Scripts',
+      relPath: 'cpp-v2.0/installer-prep/storetrainer.rsip',
+      description: 'RaggieSoft Installer Studio 1.0.0 manifest configuring the #008080 classic ACME full-screen backdrop, Typical/Compact/Complete/Custom setup types, offline F1 Help, and StoreScript samples.'
+    },
+    {
       id: 'v2-setup-rssc',
       title: 'storetrainer-setup.rssc (StoreTrainer 2.0 — Office 97 -> Office 2000 Seamless Upgrade Script)',
       category: 'Setup & Upgrade Scripts',
@@ -577,8 +584,8 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
           name: 'RaggieSoft StoreTrainer',
           alternateName: 'StoreTrainer.exe / TStore.exe',
           url: 'https://storetrainer.raggiesoft.com',
-          downloadUrl: 'https://assets.raggiesoft.com/storetrainer/tssetup110.exe',
-          softwareVersion: '2.0',
+          downloadUrl: 'https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-setup.exe',
+          softwareVersion: '2.0.0',
           applicationCategory: 'UtilitiesApplication, GameApplication',
           operatingSystem: 'Windows',
           license: 'https://opensource.org/licenses/MIT',
@@ -837,17 +844,17 @@ function renderHomePage(sourceFiles) {
         <strong>RaggieSoft StoreTrainer</strong> is a free desktop game and companion trainer organizer created by <strong>Michael P. Ragsdale</strong>. Pair your favorite classic and modern PC games with their companion <strong>game trainers (cheat utilities)</strong>, downloaded <code>.zip</code> trainer archives, <strong>StoreScript</strong> save-game boosters, automatic save-game backups, classic <code>.NFO</code> ASCII art readmes, and floating Always-On-Top shortcut cheat cards.
       </p>
       <div class="hero-cta-row">
-        <a href="https://launcher.raggiesoft.com" class="win-btn win-btn-primary">
-          🚀 Get StoreTrainer 2.0 via RaggieSoft Launcher →
+        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-setup.exe" class="win-btn win-btn-primary">
+          📥 Download StoreTrainer 2.0 Setup (2.2 MB)
         </a>
         <a href="https://assets.raggiesoft.com/storetrainer/tssetup110.exe" class="win-btn">
-          💾 Download Classic Retro Setup: tssetup110.exe (v1.1 • Windows 95+)
+          💾 Classic Retro Setup: tssetup110.exe (v1.1 • Windows 95+)
         </a>
         <a href="/screenshots" class="win-btn">
           🖼️ View All 6 App Screenshots →
         </a>
-        <a href="/source" class="win-btn">
-          🔍 Browse Source Archive (${sourceFiles.length} Files) →
+        <a href="/installer" class="win-btn">
+          📦 Offline &amp; All Downloads →
         </a>
       </div>
     </div>
@@ -925,8 +932,8 @@ function renderHomePage(sourceFiles) {
           <tbody>
             <tr>
               <td><strong>StoreTrainer 2.0 (Modern Native Edition)</strong></td>
-              <td>Modern Windows Desktops &amp; Laptops (via <strong>RaggieSoft Launcher</strong> or Standalone Setup)</td>
-              <td>Zero extra runtime downloads required! Includes searchable Two-Column Library, <code>Ctrl+M</code> 1998 Compact Mode, <strong>StoreScript</strong> save-game patcher, Trainer <code>.ZIP</code> unpacker, Save-Game Backup insurance, <code>.NFO</code> ASCII art viewer, Floating Cheat Card, offline <code>F1</code> User Guide, and automatic upgrade from v1.0/v1.1.</td>
+              <td>Modern Windows Desktops &amp; Laptops (Standalone Setup or via <a href="https://launcher.raggiesoft.com"><strong>RaggieSoft Launcher</strong></a>)</td>
+              <td>Zero extra runtime downloads required! Includes searchable Two-Column Library, <code>Ctrl+M</code> 1998 Compact Mode, <strong>StoreScript</strong> save-game patcher, Trainer <code>.ZIP</code> unpacker, Save-Game Backup insurance, <code>.NFO</code> ASCII art viewer, Floating Cheat Card, offline <code>F1</code> User Guide, and automatic upgrade from v1.0/v1.1. Download <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-setup.exe"><strong>StoreTrainer 2.0 Setup (2.2 MB)</strong></a> or <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-offline-setup.exe"><strong>Offline Full Setup (6.7 MB)</strong></a>.</td>
             </tr>
             <tr>
               <td><strong>StoreTrainer 1.1 (Classic Retro Edition)</strong></td>
@@ -1100,20 +1107,26 @@ function renderInstallerPage(sourceFiles) {
       Download the right edition of <strong>RaggieSoft StoreTrainer</strong> for your computer and inspect how StoreTrainer handles both vintage Windows 95–compatible retro installations and automatic in-place upgrades to StoreTrainer 2.0.
     </p>
     <div class="retro-banner">
-      <h2 style="margin-top: 0;">Direct Downloads &amp; Upgrade Paths</h2>
+      <h2 style="margin-top: 0;">Direct Downloads &amp; Seamless Upgrade Paths</h2>
       <p style="margin-bottom: 0.75rem;">
-        <strong>Modern PCs:</strong> Install and update <strong>StoreTrainer 2.0</strong> effortlessly through <strong>RaggieSoft Launcher</strong> (which also detects classic v1.0 and v1.1 installations and upgrades them seamlessly while keeping your saved <code>My StoreFiles</code> untouched!).<br />
-        <strong>Retro Gaming PCs (Windows 95, 98, ME, NT 4.0 &amp; Windows 2000):</strong> Download digitally signed <strong>StoreTrainer 1.1</strong> below — or grab the untouched 2020 pre-AI <strong>v1.0</strong> setup for historical preservation.
+        <strong>Modern Windows PCs (StoreTrainer 2.0):</strong> Features a classic teal full-screen setup wizard with Typical, Compact, Complete, and Custom options — and automatically upgrades existing StoreTrainer 1.0 or 1.1 installations in place while keeping your saved <code>My StoreFiles</code> untouched!<br />
+        <strong>Retro Gaming PCs (Windows 95, 98, ME, NT 4.0 &amp; Windows 2000):</strong> Download digitally signed <strong>StoreTrainer 1.1</strong> below, or grab the untouched 2020 pre-AI <strong>v1.0</strong> setup for historical preservation.
       </p>
       <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
-        <a href="https://launcher.raggiesoft.com" class="win-btn win-btn-primary">
-          🚀 Get StoreTrainer 2.0 via RaggieSoft Launcher
+        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-setup.exe" class="win-btn win-btn-primary">
+          📥 Download StoreTrainer 2.0 Setup (2.2 MB)
+        </a>
+        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-offline-setup.exe" class="win-btn">
+          📦 StoreTrainer 2.0 Offline Full Setup (6.7 MB)
+        </a>
+        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-installer-vpat-2.5.html" class="win-btn">
+          📋 Accessibility Report (v2.0)
         </a>
         <a href="https://assets.raggiesoft.com/storetrainer/tssetup110.exe" class="win-btn">
-          💾 Download Classic v1.1 Full Setup: tssetup110.exe (4.2 MB)
+          💾 Classic v1.1 Full Setup: tssetup110.exe (4.2 MB)
         </a>
         <a href="https://assets.raggiesoft.com/storetrainer/tspatch110.exe" class="win-btn">
-          🔧 Download Classic v1.0 → v1.1 Patcher: tspatch110.exe (196 KB)
+          🔧 Classic v1.0 → v1.1 Patcher: tspatch110.exe (196 KB)
         </a>
         <a href="https://assets.raggiesoft.com/storetrainer/tssetup100.exe" class="win-btn">
           🏛️ Frozen Pre-AI Archive: tssetup100.exe (v1.0 • 2020)
