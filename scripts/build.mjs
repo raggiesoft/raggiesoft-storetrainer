@@ -17,7 +17,7 @@
  *   web page, this script pre-builds the entire `storetrainer.raggiesoft.com`
  *   website once ahead of time into ultra-fast static files!
  *
- * What is RaggieSoft StoreTrainer (`v0.1.0` Modern, `v1.1` Retro, and `v1.0` Pre-AI)?
+ * What is RaggieSoft StoreTrainer (`v2.0` Modern, `v1.1` Retro, and `v1.0` Pre-AI)?
  *   - Back in **1998**, StoreTrainer was the very first application Michael P.
  *     Ragsdale ever started writing in Visual Basic 6.0. That 1998 source code
  *     was lost long ago; **Version 1.0 (`2018–2020`)** was reconstructed by
@@ -106,14 +106,14 @@ function writeDistFile(relPath, content) {
  */
 
 /**
- * Canonical catalog of real StoreTrainer v0.1.0 PNG screenshots hosted under
+ * Canonical catalog of real StoreTrainer 2.0 PNG screenshots hosted under
  * `https://assets.raggiesoft.com/storetrainer/screenshots/`.
  */
 const SCREENSHOT_ITEMS = [
   {
     file: 'storetrainer-v2-library-light.png',
     title: 'Two-Column Game & Trainer Library (Daylight Silver & Teal)',
-    badge: 'StoreTrainer v0.1.0 • Daylight Theme',
+    badge: 'StoreTrainer 2.0 • Daylight Theme',
     wide: true,
     caption:
       'Organize all of your PC games in a searchable left-hand library while configuring multiple companion trainers, launch timing, save-game backup folders, and shortcut cheat sheets on the right.'
@@ -121,7 +121,7 @@ const SCREENSHOT_ITEMS = [
   {
     file: 'storetrainer-v2-library-dark.png',
     title: 'Two-Column Game & Trainer Library (Midnight Teal Dark)',
-    badge: 'StoreTrainer v0.1.0 • Dark Theme',
+    badge: 'StoreTrainer 2.0 • Dark Theme',
     wide: true,
     caption:
       'High-contrast Midnight Teal Dark theme designed for comfortable late-night gaming sessions, keeping every group header, button, and shortcut table crisp and easy to read.'
@@ -132,7 +132,7 @@ const SCREENSHOT_ITEMS = [
     badge: '1998 Nostalgia Layout',
     wide: false,
     caption:
-      'Press Ctrl+M at any time to fold StoreTrainer v0.1.0 down into a streamlined single-window launcher inspired directly by the original 1998 Visual Basic 6.0 layout.'
+      'Press Ctrl+M at any time to fold StoreTrainer 2.0 down into a streamlined single-window launcher inspired directly by the original 1998 Visual Basic 6.0 layout.'
   },
   {
     file: 'storetrainer-v2-storescript.png',
@@ -173,50 +173,50 @@ function loadStoreTrainerSourceFiles() {
   const multiEraSpecs = [
     {
       id: 'v2-ids-hpp',
-      title: 'StoreTrainerIds.hpp (StoreTrainer v0.1.0 — Command IDs, Shortcuts & Help Context Constants)',
-      category: 'StoreTrainer v0.1.0 (Modern)',
+      title: 'StoreTrainerIds.hpp (StoreTrainer 2.0 — Command IDs, Shortcuts & Help Context Constants)',
+      category: 'StoreTrainer 2.0 (Modern)',
       relPath: 'cpp-v2.0/src/StoreTrainerIds.hpp',
       description: 'Defines menu commands, keyboard accelerators (F5, Ctrl+M, F1), control identifiers, and shared application constants.'
     },
     {
       id: 'v2-model-hpp',
-      title: 'StoreTrainerModel.hpp (StoreTrainer v0.1.0 — .stfx Profile Reader, Classic .stf Importer & .NFO Decoder)',
-      category: 'StoreTrainer v0.1.0 (Modern)',
+      title: 'StoreTrainerModel.hpp (StoreTrainer 2.0 — .stfx Profile Reader, Classic .stf Importer & .NFO Decoder)',
+      category: 'StoreTrainer 2.0 (Modern)',
       relPath: 'cpp-v2.0/src/StoreTrainerModel.hpp',
       description: 'Reads and writes modern .stfx game profiles, imports classic v1.0/v1.1 .stf files non-destructively, and decodes classic IBM PC .NFO ASCII box art.'
     },
     {
       id: 'v2-engine-hpp',
-      title: 'StoreTrainerEngine.hpp (StoreTrainer v0.1.0 — Save Backups, ZIP Unpacker, StoreScript & Dual Launcher)',
-      category: 'StoreTrainer v0.1.0 (Modern)',
+      title: 'StoreTrainerEngine.hpp (StoreTrainer 2.0 — Save Backups, ZIP Unpacker, StoreScript & Dual Launcher)',
+      category: 'StoreTrainer 2.0 (Modern)',
       relPath: 'cpp-v2.0/src/StoreTrainerEngine.hpp',
       description: 'Implements pre-launch save-game .zip backups, trainer .zip archive unpacking, sandboxed StoreScript save patching, processor core limiting, and auto-closing trainers on game exit.'
     },
     {
       id: 'v2-dialogs-hpp',
-      title: 'StoreTrainerDialogs.hpp (StoreTrainer v0.1.0 — Adaptive Themes, Cheat Card, .NFO Reader & Upgrade Wizard)',
-      category: 'StoreTrainer v0.1.0 (Modern)',
+      title: 'StoreTrainerDialogs.hpp (StoreTrainer 2.0 — Adaptive Themes, Cheat Card, .NFO Reader & Upgrade Wizard)',
+      category: 'StoreTrainer 2.0 (Modern)',
       relPath: 'cpp-v2.0/src/StoreTrainerDialogs.hpp',
       description: 'Implements Daylight & Midnight Dark palettes, the Floating Cheat Card, .NFO Viewer, StoreScript Save-Game Patcher, 3-Step Classic .stf Upgrade Wizard, and 1998 Origin Story dialog.'
     },
     {
       id: 'v2-main-cpp',
-      title: 'StoreTrainerMain.cpp (StoreTrainer v0.1.0 — Two-Column Library & 1998 Compact Mode Controller)',
-      category: 'StoreTrainer v0.1.0 (Modern)',
+      title: 'StoreTrainerMain.cpp (StoreTrainer 2.0 — Two-Column Library & 1998 Compact Mode Controller)',
+      category: 'StoreTrainer 2.0 (Modern)',
       relPath: 'cpp-v2.0/src/StoreTrainerMain.cpp',
       description: 'Main desktop window controller supporting instant switching between the Two-Column Library View and Classic 1998 Single-Window Compact Mode (Ctrl+M).'
     },
     {
       id: 'v2-sample-orbital-rssc',
       title: 'orbital-command-credits.rssc (Sample StoreScript — Campaign Credits & Fuel Booster)',
-      category: 'StoreTrainer v0.1.0 (Modern)',
+      category: 'StoreTrainer 2.0 (Modern)',
       relPath: 'cpp-v2.0/samples/storescripts/orbital-command-credits.rssc',
       description: 'Example StoreScript save-game booster with built-in self-tests for Ad Astra: Orbital Command.'
     },
     {
       id: 'v2-sample-ironstone-rssc',
       title: 'ironstone-tactics-party-save.rssc (Sample StoreScript — Binary RPG Save-Slot Stamina Booster)',
-      category: 'StoreTrainer v0.1.0 (Modern)',
+      category: 'StoreTrainer 2.0 (Modern)',
       relPath: 'cpp-v2.0/samples/storescripts/ironstone-tactics-party-save.rssc',
       description: 'Example binary save-file StoreScript demonstrating signature verification and checksum recalculation.'
     },
@@ -299,14 +299,14 @@ function loadStoreTrainerSourceFiles() {
     },
     {
       id: 'v2-storetrainer-rsip',
-      title: 'storetrainer.rsip (StoreTrainer v0.1.0 — FullScreenTeal ACME Wizard & Feature Manifest)',
+      title: 'storetrainer.rsip (StoreTrainer 2.0 — FullScreenTeal ACME Wizard & Feature Manifest)',
       category: 'Setup & Upgrade Scripts',
       relPath: 'cpp-v2.0/installer-prep/storetrainer.rsip',
-      description: 'RaggieSoft Installer Studio 1.0.0 manifest configuring the #008080 classic ACME full-screen backdrop, Typical/Compact/Complete/Custom setup types, offline F1 Help, and StoreScript samples.'
+      description: 'RaggieSoft Installer Studio v0.1.0 manifest configuring the #008080 classic ACME full-screen backdrop, Typical/Compact/Complete/Custom setup types, offline F1 Help, and StoreScript samples.'
     },
     {
       id: 'v2-setup-rssc',
-      title: 'storetrainer-setup.rssc (StoreTrainer v0.1.0 — Office 97 -> Office 2000 Seamless Upgrade Script)',
+      title: 'storetrainer-setup.rssc (StoreTrainer 2.0 — Office 97 -> Office 2000 Seamless Upgrade Script)',
       category: 'Setup & Upgrade Scripts',
       relPath: 'cpp-v2.0/installer-prep/storetrainer-setup.rssc',
       description: 'RaggieSoft Installer Studio upgrade script that detects classic StoreTrainer v1.0/v1.1 and quietly assimilates its old program files during setup—with automatic rollback if canceled—while keeping My StoreFiles untouched.'
@@ -584,7 +584,7 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
           name: 'RaggieSoft StoreTrainer',
           alternateName: 'StoreTrainer.exe / TStore.exe',
           url: 'https://storetrainer.raggiesoft.com',
-          downloadUrl: 'https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v0.1.0/raggiesoft-storetrainer-v0.1.0-setup.exe',
+          downloadUrl: 'https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-setup.exe',
           softwareVersion: '2.0.0',
           applicationCategory: 'UtilitiesApplication, GameApplication',
           operatingSystem: 'Windows',
@@ -844,8 +844,8 @@ function renderHomePage(sourceFiles) {
         <strong>RaggieSoft StoreTrainer</strong> is a free desktop game and companion trainer organizer created by <strong>Michael P. Ragsdale</strong>. Pair your favorite classic and modern PC games with their companion <strong>game trainers (cheat utilities)</strong>, downloaded <code>.zip</code> trainer archives, <strong>StoreScript</strong> save-game boosters, automatic save-game backups, classic <code>.NFO</code> ASCII art readmes, and floating Always-On-Top shortcut cheat cards.
       </p>
       <div class="hero-cta-row">
-        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v0.1.0/raggiesoft-storetrainer-v0.1.0-setup.exe" class="win-btn win-btn-primary">
-          📥 Download StoreTrainer v0.1.0 Setup (2.2 MB)
+        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-setup.exe" class="win-btn win-btn-primary">
+          📥 Download StoreTrainer 2.0 Setup (2.2 MB)
         </a>
         <a href="https://assets.raggiesoft.com/storetrainer/tssetup110.exe" class="win-btn">
           💾 Classic Retro Setup: tssetup110.exe (v1.1 • Windows 95+)
@@ -877,7 +877,7 @@ function renderHomePage(sourceFiles) {
 
     <section aria-labelledby="home-screenshots-heading">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem;">
-        <h2 id="home-screenshots-heading" style="margin-top: 0;">Inside StoreTrainer v0.1.0 — Live Desktop Tour</h2>
+        <h2 id="home-screenshots-heading" style="margin-top: 0;">Inside StoreTrainer 2.0 — Live Desktop Tour</h2>
         <a href="/screenshots" class="win-btn">🖼️ Open Full 6-Photo Screenshot Gallery →</a>
       </div>
       <div class="screenshot-grid">
@@ -889,10 +889,10 @@ function renderHomePage(sourceFiles) {
       <section class="retro-dialog-card" aria-labelledby="editions-heading">
         <h2 id="editions-heading" style="margin-top: 0;">Office 97 → Office 2000 Seamless Upgrade</h2>
         <p>
-          <strong>Upgrading from StoreTrainer 1.0 or 1.1 to 2.0:</strong> Modeled after how Microsoft Office 2000 smoothly upgraded Office 97 without making you run an old uninstaller first, StoreTrainer v0.1.0&rsquo;s setup wizard automatically detects classic v1.0 or v1.1 installations, quietly replaces the old program files with full automatic rollback protection if you cancel, and leaves shared classic system components untouched.
+          <strong>Upgrading from StoreTrainer 1.0 or 1.1 to 2.0:</strong> Modeled after how Microsoft Office 2000 smoothly upgraded Office 97 without making you run an old uninstaller first, StoreTrainer 2.0&rsquo;s setup wizard automatically detects classic v1.0 or v1.1 installations, quietly replaces the old program files with full automatic rollback protection if you cancel, and leaves shared classic system components untouched.
         </p>
         <p style="margin-bottom: 0;">
-          <strong>Non-Destructive StoreFile Upgrade Wizard:</strong> Just like <code>.doc</code> evolved into <code>.docx</code>, StoreTrainer v0.1.0 imports your classic <code>My StoreFiles\\*.stf</code> profiles into modern <code>Documents\\StoreFiles\\*.stfx</code> profiles while keeping every original <code>.stf</code> file 100% intact.
+          <strong>Non-Destructive StoreFile Upgrade Wizard:</strong> Just like <code>.doc</code> evolved into <code>.docx</code>, StoreTrainer 2.0 imports your classic <code>My StoreFiles\\*.stf</code> profiles into modern <code>Documents\\StoreFiles\\*.stfx</code> profiles while keeping every original <code>.stf</code> file 100% intact.
         </p>
       </section>
 
@@ -931,9 +931,9 @@ function renderHomePage(sourceFiles) {
           </thead>
           <tbody>
             <tr>
-              <td><strong>StoreTrainer v0.1.0 (Modern Native Edition)</strong></td>
+              <td><strong>StoreTrainer 2.0 (Modern Native Edition)</strong></td>
               <td>Modern Windows Desktops &amp; Laptops (Standalone Setup or via <a href="https://launcher.raggiesoft.com"><strong>RaggieSoft Launcher</strong></a>)</td>
-              <td>Zero extra runtime downloads required! Includes searchable Two-Column Library, <code>Ctrl+M</code> 1998 Compact Mode, <strong>StoreScript</strong> save-game patcher, Trainer <code>.ZIP</code> unpacker, Save-Game Backup insurance, <code>.NFO</code> ASCII art viewer, Floating Cheat Card, offline <code>F1</code> User Guide, and automatic upgrade from v1.0/v1.1. Download <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v0.1.0/raggiesoft-storetrainer-v0.1.0-setup.exe"><strong>StoreTrainer v0.1.0 Setup (2.2 MB)</strong></a> or <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v0.1.0/raggiesoft-storetrainer-v0.1.0-offline-setup.exe"><strong>Offline Full Setup (6.7 MB)</strong></a>.</td>
+              <td>Zero extra runtime downloads required! Includes searchable Two-Column Library, <code>Ctrl+M</code> 1998 Compact Mode, <strong>StoreScript</strong> save-game patcher, Trainer <code>.ZIP</code> unpacker, Save-Game Backup insurance, <code>.NFO</code> ASCII art viewer, Floating Cheat Card, offline <code>F1</code> User Guide, and automatic upgrade from v1.0/v1.1. Download <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-setup.exe"><strong>StoreTrainer 2.0 Setup (2.2 MB)</strong></a> or <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-offline-setup.exe"><strong>Offline Full Setup (6.7 MB)</strong></a>.</td>
             </tr>
             <tr>
               <td><strong>StoreTrainer 1.1 (Classic Retro Edition)</strong></td>
@@ -991,7 +991,7 @@ function renderHomePage(sourceFiles) {
 }
 
 /**
- * Compiles `/screenshots/index.html` — Full 6-photo visual tour of StoreTrainer v0.1.0
+ * Compiles `/screenshots/index.html` — Full 6-photo visual tour of StoreTrainer 2.0
  * (Daylight & Midnight Dark themes, 1998 Compact Mode, StoreScript Save-Game Patcher,
  * Classic .NFO ASCII Art Reader, and Floating Cheat Card).
  *
@@ -1001,9 +1001,9 @@ function renderScreenshotsPage() {
   const allShotsHtml = SCREENSHOT_ITEMS.map(renderScreenshotCard).join('\n');
 
   const bodyHtml = `
-    <h1>StoreTrainer v0.1.0 Screenshots &amp; Visual Feature Tour</h1>
+    <h1>StoreTrainer 2.0 Screenshots &amp; Visual Feature Tour</h1>
     <p>
-      Explore real desktop screenshots captured directly from <strong>RaggieSoft StoreTrainer v0.1.0</strong> — showcasing both the modern searchable Two-Column Library (in Daylight Silver &amp; Teal and Midnight Teal Dark), the nostalgic <strong>Classic 1998 Single-Window Compact Mode (<code>Ctrl+M</code>)</strong>, the built-in <strong>StoreScript Save-Game Patcher</strong>, the <strong>Classic <code>.NFO</code> ASCII Art Reader</strong>, and the <strong>Always-On-Top Shortcut Cheat Card</strong>. Click any screenshot to open its full-resolution image.
+      Explore real desktop screenshots captured directly from <strong>RaggieSoft StoreTrainer 2.0</strong> — showcasing both the modern searchable Two-Column Library (in Daylight Silver &amp; Teal and Midnight Teal Dark), the nostalgic <strong>Classic 1998 Single-Window Compact Mode (<code>Ctrl+M</code>)</strong>, the built-in <strong>StoreScript Save-Game Patcher</strong>, the <strong>Classic <code>.NFO</code> ASCII Art Reader</strong>, and the <strong>Always-On-Top Shortcut Cheat Card</strong>. Click any screenshot to open its full-resolution image.
     </p>
     <div class="retro-banner">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
@@ -1018,7 +1018,7 @@ function renderScreenshotsPage() {
 
   return renderNetscapeShell({
     title: 'Screenshots & Visual Tour | RaggieSoft StoreTrainer',
-    description: 'See real screenshots of RaggieSoft StoreTrainer v0.1.0: Daylight & Dark themes, 1998 Compact Mode, StoreScript save patcher, .NFO reader, and Cheat Card.',
+    description: 'See real screenshots of RaggieSoft StoreTrainer 2.0: Daylight & Dark themes, 1998 Compact Mode, StoreScript save patcher, .NFO reader, and Cheat Card.',
     canonicalPath: '/screenshots',
     bodyHtml
   });
@@ -1026,7 +1026,7 @@ function renderScreenshotsPage() {
 
 /**
  * Compiles `/source/index.html` — Multi-generation open-source code browser
- * spanning StoreTrainer v0.1.0, Classic v1.1, and the untouched Pre-AI v1.0 Archive.
+ * spanning StoreTrainer 2.0, Classic v1.1, and the untouched Pre-AI v1.0 Archive.
  *
  * @param {Array<{id: string, title: string, category: string, path: string, description: string, code: string}>} sourceFiles
  * @returns {string}
@@ -1056,9 +1056,9 @@ function renderSourcePage(sourceFiles) {
     .join('\n');
 
   const bodyHtml = `
-    <h1>StoreTrainer Source Code Archive (v0.1.0 Modern • v1.1 Retro • v1.0 Pre-AI)</h1>
+    <h1>StoreTrainer Source Code Archive (v2.0 Modern • v1.1 Retro • v1.0 Pre-AI)</h1>
     <p>
-      Explore the complete open-source evolution of <strong>RaggieSoft StoreTrainer</strong> — from the untouched 2018–2020 pre-AI Visual Basic 6.0 reconstruction of Michael P. Ragsdale&rsquo;s first 1998 program, to Classic Retro Edition v1.1, to StoreTrainer v0.1.0 and its sample <strong>StoreScript</strong> save-game boosters. Browse the full repository on <a href="https://github.com/raggiesoft/storetrainer" target="_blank" rel="noopener noreferrer">GitHub (raggiesoft/storetrainer)</a> under the <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT License</a>.
+      Explore the complete open-source evolution of <strong>RaggieSoft StoreTrainer</strong> — from the untouched 2018–2020 pre-AI Visual Basic 6.0 reconstruction of Michael P. Ragsdale&rsquo;s first 1998 program, to Classic Retro Edition v1.1, to StoreTrainer 2.0 and its sample <strong>StoreScript</strong> save-game boosters. Browse the full repository on <a href="https://github.com/raggiesoft/storetrainer" target="_blank" rel="noopener noreferrer">GitHub (raggiesoft/storetrainer)</a> under the <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT License</a>.
     </p>
     <div class="retro-banner">
       <h2 style="margin-top: 0;">Source File Index (${appFiles.length} Modules &amp; Sample Scripts)</h2>
@@ -1071,7 +1071,7 @@ function renderSourcePage(sourceFiles) {
 
   return renderNetscapeShell({
     title: 'Source Code Archive (1998–2026) | RaggieSoft StoreTrainer',
-    description: 'Inspect the open-source C++20, StoreScript, and Visual Basic 6.0 code across StoreTrainer v0.1.0, Classic Retro v1.1, and the Pre-AI v1.0 Archive.',
+    description: 'Inspect the open-source C++20, StoreScript, and Visual Basic 6.0 code across StoreTrainer 2.0, Classic Retro v1.1, and the Pre-AI v1.0 Archive.',
     canonicalPath: '/source',
     bodyHtml
   });
@@ -1079,7 +1079,7 @@ function renderSourcePage(sourceFiles) {
 
 /**
  * Compiles `/installer/index.html` — Downloads, Office 97 -> Office 2000
- * upgrade explanation, and setup scripts across v0.1.0, Classic v1.1, and Pre-AI v1.0.
+ * upgrade explanation, and setup scripts across v2.0, Classic v1.1, and Pre-AI v1.0.
  *
  * @param {Array<{id: string, title: string, category: string, path: string, description: string, code: string}>} sourceFiles
  * @returns {string}
@@ -1102,25 +1102,25 @@ function renderInstallerPage(sourceFiles) {
     .join('\n');
 
   const bodyHtml = `
-    <h1>Downloads, Setup &amp; Seamless Upgrade Scripts (v0.1.0 • Classic v1.1 • Pre-AI v1.0)</h1>
+    <h1>Downloads, Setup &amp; Seamless Upgrade Scripts (v2.0 • Classic v1.1 • Pre-AI v1.0)</h1>
     <p>
-      Download the right edition of <strong>RaggieSoft StoreTrainer</strong> for your computer and inspect how StoreTrainer handles both vintage Windows 95–compatible retro installations and automatic in-place upgrades to StoreTrainer v0.1.0.
+      Download the right edition of <strong>RaggieSoft StoreTrainer</strong> for your computer and inspect how StoreTrainer handles both vintage Windows 95–compatible retro installations and automatic in-place upgrades to StoreTrainer 2.0.
     </p>
     <div class="retro-banner">
       <h2 style="margin-top: 0;">Direct Downloads &amp; Seamless Upgrade Paths</h2>
       <p style="margin-bottom: 0.75rem;">
-        <strong>Modern Windows PCs (StoreTrainer v0.1.0):</strong> Features a classic teal full-screen setup wizard with Typical, Compact, Complete, and Custom options — and automatically upgrades existing StoreTrainer 1.0 or 1.1 installations in place while keeping your saved <code>My StoreFiles</code> untouched!<br />
+        <strong>Modern Windows PCs (StoreTrainer 2.0):</strong> Features a classic teal full-screen setup wizard with Typical, Compact, Complete, and Custom options — and automatically upgrades existing StoreTrainer 1.0 or 1.1 installations in place while keeping your saved <code>My StoreFiles</code> untouched!<br />
         <strong>Retro Gaming PCs (Windows 95, 98, ME, NT 4.0 &amp; Windows 2000):</strong> Download digitally signed <strong>StoreTrainer 1.1</strong> below, or grab the untouched 2020 pre-AI <strong>v1.0</strong> setup for historical preservation.
       </p>
       <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
-        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v0.1.0/raggiesoft-storetrainer-v0.1.0-setup.exe" class="win-btn win-btn-primary">
-          📥 Download StoreTrainer v0.1.0 Setup (2.2 MB)
+        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-setup.exe" class="win-btn win-btn-primary">
+          📥 Download StoreTrainer 2.0 Setup (2.2 MB)
         </a>
-        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v0.1.0/raggiesoft-storetrainer-v0.1.0-offline-setup.exe" class="win-btn">
-          📦 StoreTrainer v0.1.0 Offline Full Setup (6.7 MB)
+        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-v2.0.0-offline-setup.exe" class="win-btn">
+          📦 StoreTrainer 2.0 Offline Full Setup (6.7 MB)
         </a>
-        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v0.1.0/raggiesoft-storetrainer-installer-vpat-2.5.html" class="win-btn">
-          📋 Accessibility Report (v0.1.0)
+        <a href="https://assets.raggiesoft.com/desktop-apps/windows/apps/storetrainer/releases/v2.0.0/raggiesoft-storetrainer-installer-vpat-2.5.html" class="win-btn">
+          📋 Accessibility Report (v2.0)
         </a>
         <a href="https://assets.raggiesoft.com/storetrainer/tssetup110.exe" class="win-btn">
           💾 Classic v1.1 Full Setup: tssetup110.exe (4.2 MB)
