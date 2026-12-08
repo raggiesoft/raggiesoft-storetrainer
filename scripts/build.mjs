@@ -565,9 +565,14 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
     </script>
     <title>${safeTitle}</title>
     <meta name="description" content="${safeDesc}" />${robotsMetaHtml}${canonicalLinkHtml}
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:logo" content="https://assets.raggiesoft.com/common/images/favicons/web-app-manifest-512x512.png" />
     <meta property="og:title" content="${safeTitle}" />
     <meta property="og:description" content="${safeDesc}" />
     <meta property="og:image" content="${escapeHtml(ogImage)}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${safeTitle}" />
     <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="RaggieSoft StoreTrainer" />
@@ -575,6 +580,7 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
     <meta name="twitter:title" content="${safeTitle}" />
     <meta name="twitter:description" content="${safeDesc}" />
     <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
+    <meta name="twitter:image:alt" content="${safeTitle}" />
     <script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
