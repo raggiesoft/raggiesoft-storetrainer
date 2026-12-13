@@ -570,6 +570,8 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
     <meta property="og:title" content="${safeTitle}" />
     <meta property="og:description" content="${safeDesc}" />
     <meta property="og:image" content="${escapeHtml(ogImage)}" />
+    <meta property="og:image:secure_url" content="${escapeHtml(ogImage)}" />
+    <meta property="og:image:type" content="${String(ogImage).split(/[?#]/)[0].toLowerCase().endsWith('.png') ? 'image/png' : (String(ogImage).split(/[?#]/)[0].toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg')}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="${safeTitle}" />
