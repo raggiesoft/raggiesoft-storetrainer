@@ -169,20 +169,15 @@
    SECTION 2: Quantum OS 98 — Holiday Desktop Edition (`html.rs-holiday-season`)
    Automatically active from Black Friday (Nov 29 in 2026) through Jan 1 EST
    --------------------------------------------------------------------------
-   TEACHING NOTE — Token-Driven Seasonal Themes & CSS Wallpaper Patterns:
+   TEACHING NOTE — Token-Driven Seasonal Themes:
      Notice how adding ONE class (`rs-holiday-season`) to `<html>` transforms the
-     entire desktop into Evergreen Pine (`#0d3b26` / `#05160f`) & Holly Crimson
-     (`#8b111e`) without duplicating a single layout or component rule below!
-     - `--win-desktop-pattern` stacks two tiny `1px` `radial-gradient(...)` dots
-       (soft snow white + warm gold). When `body` tiles them at `44px` and `68px`
-       grid sizes, they create a subtle zero-image retro desktop snowfall pattern!
+     entire desktop into calm, solid Evergreen Pine (`#0d3b26` / `#05160f`) & Holly
+     Crimson (`#8b111e`) without duplicating a single layout or component rule below!
    ========================================================================== */
 html.rs-holiday-season,
 html.rs-holiday-season[data-theme="light"] {
   --win-desktop: #0d3b26;
-  --win-desktop-pattern:
-    radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
-    radial-gradient(rgba(253, 230, 138, 0.18) 1px, transparent 1px);
+  --win-desktop-pattern: none;
   --win-chrome-bg: #ded9ce;
   --win-chrome-alt: #cfc8ba;
   --win-chrome-text: #111827;
@@ -212,9 +207,7 @@ html.rs-holiday-season[data-theme="light"] {
 @media (prefers-color-scheme: dark) {
   html.rs-holiday-season:not([data-theme="light"]) {
     --win-desktop: #05160f;
-    --win-desktop-pattern:
-      radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
-      radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px);
+    --win-desktop-pattern: none;
     --win-chrome-bg: #13261d;
     --win-chrome-alt: #1b3529;
     --win-chrome-text: #f8fafc;
@@ -244,9 +237,7 @@ html.rs-holiday-season[data-theme="light"] {
 /* Seasonal Holiday Dark Mode (pinned manually via `data-theme="dark"`) */
 html.rs-holiday-season[data-theme="dark"] {
   --win-desktop: #05160f;
-  --win-desktop-pattern:
-    radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
-    radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px);
+  --win-desktop-pattern: none;
   --win-chrome-bg: #13261d;
   --win-chrome-alt: #1b3529;
   --win-chrome-text: #f8fafc;
