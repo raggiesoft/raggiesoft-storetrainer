@@ -628,7 +628,7 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
     })}</script>
     <link rel="icon" type="image/png" href="https://assets.raggiesoft.com/raggiesoft-corporate/images/logos/raggiesoft-logo.png" />
     <link rel="stylesheet" href="https://assets.raggiesoft.com/storetrainer/css/win98-netscape.css?v=20261213a" />
-    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261213a" />
+    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214b" />
     <!-- Google Analytics 4 (GA4) Telemetry Integration (G-P9RG9JVYB6) + Social Click-ID Attribution -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
     <script>
@@ -831,7 +831,8 @@ function renderNetscapeShell({ title, description, canonicalPath, noindex = fals
     </div>
 
     <script src="https://assets.raggiesoft.com/storetrainer/js/netscape-ui.js?v=20261202a" defer></script>
-    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261213a" defer></script>
+    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-portal-i18n.js?v=20261214b" defer></script>
+    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214b" defer></script>
   </body>
 </html>`;
 }
